@@ -1,414 +1,410 @@
 <template>
-  <div :class="['min-h-screen',backgroundColor]">
+  <div class="min-h-screen bg-[#fdf7f8] font-sans">
+    <NavMenu />
 
-    <NavMenu/>
-    <!-- Hero Section -->
-    <section class="pt-24 pb-20 px-4 sm:px-6 lg:px-8">
+    <!-- ═══════════════════════════════════════════
+         HERO SECTION
+    ═══════════════════════════════════════════ -->
+    <section class="relative pt-16 overflow-hidden bg-[#fdf1f3]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col lg:flex-row items-center min-h-[560px]">
+
+          <!-- Left Text -->
+          <div class="flex-1 py-16 lg:py-0 z-10">
+            <p class="text-xs font-semibold tracking-[0.25em] uppercase text-[#c8566b]/70 mb-4">
+              Play &nbsp;•&nbsp; Chew &nbsp;•&nbsp; Be Happy
+            </p>
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-gray-800 leading-tight mb-5" style="font-family:'Playfair Display',serif;">
+              More Than Just<br />
+              <span class="text-[#c8566b]">Dog Toys</span>
+            </h1>
+            <p class="text-gray-500 text-base leading-relaxed max-w-md mb-8">
+              At PawJoy, we believe every dog deserves the best. Our carefully selected toys bring joy, keep them active and help build a stronger bond — one playtime at a time.
+            </p>
+            <a href="/products"
+               class="inline-flex items-center gap-2 bg-[#c8566b] hover:bg-[#b04860] text-white font-semibold px-7 py-3.5 rounded-full transition-all duration-300 hover:shadow-lg hover:shadow-[#c8566b]/30 hover:-translate-y-0.5 text-sm">
+              Shop Our Toys
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+              </svg>
+            </a>
+          </div>
+
+          <!-- Right Hero Image -->
+          <div class="flex-1 relative flex items-end justify-center lg:justify-end pt-8 lg:pt-0">
+            <!-- Decorative script text -->
+            <div class="absolute top-12 right-4 lg:right-8 text-right hidden sm:block" aria-hidden="true">
+              <p class="text-[#c8566b]/40 text-lg leading-tight" style="font-family:'Dancing Script',cursive; font-size:1.4rem;">
+                Happy Dogs<br/>Live Brighter<br/>Lives
+              </p>
+              <div class="mt-1 text-[#c8566b]/30 text-xl">♡</div>
+            </div>
+
+            <img
+              src="/images/hero_dog.png"
+              alt="Happy dog with toy"
+              class="w-full max-w-md lg:max-w-lg object-contain drop-shadow-xl"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Soft blob bg decoration -->
+      <div class="absolute -top-20 -right-20 w-96 h-96 bg-rose-200/30 rounded-full blur-3xl pointer-events-none" aria-hidden="true"></div>
+      <div class="absolute -bottom-10 left-10 w-64 h-64 bg-pink-100/50 rounded-full blur-3xl pointer-events-none" aria-hidden="true"></div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         SHOP BY CATEGORY
+    ═══════════════════════════════════════════ -->
+    <section class="py-20 px-4 sm:px-6 lg:px-8 bg-white">
       <div class="max-w-7xl mx-auto">
-        <div class="text-center">
-          <h1 class="text-5xl md:text-7xl font-bold text-white mb-6 animate-fade-in">
-            Discover
-            <span class="text-white bg-clip-text">
-              Premium
+        <!-- Section header -->
+        <div class="text-center mb-12">
+          <div class="flex items-center justify-center gap-3 mb-3">
+            <span class="h-px w-12 bg-[#e8b4be]"></span>
+            <h2 class="text-xs font-semibold tracking-[0.3em] uppercase text-[#c8566b]">Shop by Category</h2>
+            <span class="h-px w-12 bg-[#e8b4be]"></span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
+          <div
+            v-for="cat in categories"
+            :key="cat.name"
+            class="group bg-[#fdf7f8] rounded-2xl p-5 border border-rose-100 hover:border-[#c8566b]/30 hover:shadow-lg hover:shadow-rose-100 transition-all duration-300 cursor-pointer hover:-translate-y-1 flex flex-col items-center text-center"
+          >
+            <div class="w-full aspect-square rounded-xl overflow-hidden mb-4 bg-[#f9edef]">
+              <img :src="cat.image" :alt="cat.name" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+            </div>
+            <h3 class="font-bold text-gray-800 text-sm mb-1">{{ cat.name }}</h3>
+            <p class="text-gray-400 text-xs leading-snug mb-3">{{ cat.desc }}</p>
+            <span class="inline-flex items-center gap-1 text-[#c8566b] text-xs font-medium group-hover:gap-2 transition-all duration-200">
+              Shop
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
+              </svg>
             </span>
-            <br>Shopping
-          </h1>
-          <p class="text-xl text-gray-300 mb-8 max-w-2xl mx-auto animate-slide-up">
-            Experience the future of e-commerce with our curated collection of premium products, 
-            lightning-fast delivery, and unmatched customer service.
-          </p>
-          <div class="flex flex-col sm:flex-row gap-4 justify-center items-center animate-slide-up">
-            <button class="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-8 py-4 rounded-full text-lg font-semibold transition-all duration-300 transform hover:scale-105 shadow-2xl">
-              Shop Now
-            </button>
-            <button class="border-2 border-white/30 hover:border-white/50 text-white px-8 py-4 rounded-full text-lg font-semibold transition-all duration-300 backdrop-blur-sm hover:bg-white/10">
-              View Catalog
-            </button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Featured Products -->
-    <section class="py-20 px-4 sm:px-6 lg:px-8 bg-pink-900 dark:bg-gray-800">
+    <!-- ═══════════════════════════════════════════
+         WHY CHOOSE PAWJOY
+    ═══════════════════════════════════════════ -->
+    <section class="py-20 px-4 sm:px-6 lg:px-8 bg-[#fdf1f3]">
       <div class="max-w-7xl mx-auto">
-        <div class="text-center mb-16">
-          <h2 class="text-4xl font-bold text-white mb-4">Featured Products</h2>
-          <p class="text-gray-300 text-lg">Handpicked items just for you</p>
-        </div>
-        
-        <!-- Loading indicator -->
-        <div v-if="cart.isLoading" class="fixed top-4 right-4 bg-white/90 backdrop-blur-sm rounded-lg p-3 shadow-lg z-50">
-          <div class="flex items-center space-x-2">
-            <div class="animate-spin rounded-full h-4 w-4 border-2 border-purple-600 border-t-transparent"></div>
-            <span class="text-sm font-medium">{{ loadingMessage }}</span>
+        <!-- Section header -->
+        <div class="text-center mb-12">
+          <div class="flex items-center justify-center gap-3 mb-3">
+            <span class="h-px w-12 bg-[#e8b4be]"></span>
+            <h2 class="text-xs font-semibold tracking-[0.3em] uppercase text-[#c8566b]">Why Choose PawJoy?</h2>
+            <span class="h-px w-12 bg-[#e8b4be]"></span>
           </div>
         </div>
 
-        <!-- Error notification -->
-        <div v-if="cart.lastSyncError" class="fixed top-4 right-4 bg-red-500 text-white rounded-lg p-3 shadow-lg z-50 max-w-sm">
-          <div class="flex items-center justify-between">
-            <span class="text-sm">{{ cart.lastSyncError }}</span>
-            <button @click="cart.clearError" class="ml-2 text-white hover:text-gray-200">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-              </svg>
-            </button>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+          <div
+            v-for="feat in whyUs"
+            :key="feat.title"
+            class="flex flex-col items-center text-center group"
+          >
+            <div class="w-14 h-14 rounded-full bg-[#f4d0d7] flex items-center justify-center mb-4 group-hover:bg-[#c8566b] transition-colors duration-300 group-hover:shadow-lg group-hover:shadow-rose-200">
+              <span class="text-[#c8566b] group-hover:text-white transition-colors duration-300" v-html="feat.icon"></span>
+            </div>
+            <h3 class="font-bold text-gray-800 text-sm mb-1.5">{{ feat.title }}</h3>
+            <p class="text-gray-400 text-xs leading-snug">{{ feat.desc }}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         FEATURED PRODUCTS
+    ═══════════════════════════════════════════ -->
+    <section class="py-20 px-4 sm:px-6 lg:px-8 bg-white">
+      <div class="max-w-7xl mx-auto">
+
+        <!-- Section header -->
+        <div class="text-center mb-12">
+          <div class="flex items-center justify-center gap-3 mb-3">
+            <span class="h-px w-12 bg-[#e8b4be]"></span>
+            <h2 class="text-xs font-semibold tracking-[0.3em] uppercase text-[#c8566b]">Featured Products</h2>
+            <span class="h-px w-12 bg-[#e8b4be]"></span>
           </div>
         </div>
 
-        <!-- Success notification -->
-        <div v-if="showSuccessMessage" class="fixed top-4 right-4 bg-green-500 text-white rounded-lg p-3 shadow-lg z-50 max-w-sm">
-          <div class="flex items-center justify-between">
+        <!-- Notifications -->
+        <Transition name="fade">
+          <div v-if="cart.isLoading" class="fixed top-20 right-4 bg-white border border-rose-200 rounded-xl p-3 shadow-lg z-50 flex items-center gap-2">
+            <div class="animate-spin rounded-full h-4 w-4 border-2 border-[#c8566b] border-t-transparent"></div>
+            <span class="text-sm text-gray-600">{{ loadingMessage }}</span>
+          </div>
+        </Transition>
+
+        <Transition name="fade">
+          <div v-if="showSuccessMessage" class="fixed top-20 right-4 bg-[#c8566b] text-white rounded-xl p-3 shadow-lg z-50 flex items-center gap-2">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+            </svg>
             <span class="text-sm">{{ successMessage }}</span>
-            <button @click="showSuccessMessage = false" class="ml-2 text-white hover:text-gray-200">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            <button @click="showSuccessMessage = false" class="ml-2 opacity-70 hover:opacity-100">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
               </svg>
             </button>
           </div>
-        </div>
-        
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          <div v-for="product in featuredProducts" :key="product.id" 
-               class="bg-[#FB8DA0] backdrop-blur-lg rounded-2xl p-6 border border-white/20 hover:bg-white/20 transition-all duration-300 transform hover:scale-105 group">
-            <div class="aspect-square bg-gradient-to-br from-[#FB8DA0] to-pink-400/20 rounded-xl mb-4 flex items-center justify-center">
-              <img
-                v-if="product.images?.length > 0 && product.images[0]?.image_path"
-                :src="getImageUrl(product.images[0].image_path)"
-                :alt="product.images[0].alt_text || product.name"
-                class="w-full h-full object-cover rounded-xl"
-                
-              />
-              <div v-else class="w-full h-full bg-gray-300 rounded-xl flex items-center justify-center">
-                <span class="text-gray-500 text-4xl">📦</span>
-              </div>
-            </div>
-            
-            <h3 class="text-xl font-semibold text-white mb-2">{{ product.name }}</h3>
-            <p class="text-gray-300 mb-4 line-clamp-2">{{ product.short_description || product.description }}</p>
-            
-            <!-- Stock indicator -->
-            <div class="mb-3">
-              <span v-if="product.stock_quantity > 0" class="text-xs text-green-300">
-                {{ product.stock_quantity }} in stock
-              </span>
-              <span v-else class="text-xs text-red-300">Out of stock</span>
-            </div>
-            
-            <div class="flex justify-between items-center">
-              <div class="flex flex-col">
-                <span class="text-2xl font-bold text-purple-400">£{{ formatPrice(product.price) }}</span>
-                <span v-if="product.compare_price && product.compare_price > product.price" 
-                      class="text-sm text-gray-400 line-through">
-                  £{{ formatPrice(product.compare_price) }}
-                </span>
+        </Transition>
+
+        <!-- Products Grid — real products OR fallback static demos -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
+          <!-- Dynamic (real DB products) -->
+          <template v-if="props.featuredProducts && props.featuredProducts.length > 0">
+            <div
+              v-for="product in props.featuredProducts"
+              :key="product.id"
+              class="group bg-[#fdf7f8] rounded-2xl overflow-hidden border border-rose-100 hover:border-[#c8566b]/30 hover:shadow-xl hover:shadow-rose-100 transition-all duration-300 hover:-translate-y-1"
+            >
+              <!-- Image -->
+              <div class="aspect-square bg-[#f9edef] overflow-hidden">
+                <img
+                  v-if="product.images?.length > 0 && product.images[0]?.image_path"
+                  :src="getImageUrl(product.images[0].image_path)"
+                  :alt="product.images[0].alt_text || product.name"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div v-else class="w-full h-full flex items-center justify-center text-5xl">🐾</div>
               </div>
 
-              <div class="flex items-center space-x-2">
-                <!-- Quantity in cart indicator -->
-                <span v-if="cart.hasItem" class="text-xs bg-purple-600 text-white px-2 py-1 rounded-full">
-                  {{ cart.getItemQuantity(product.id) }} in cart
-                </span>
-                
-                <!-- Add to cart button -->
-                <button 
-                  @click="addToCart(product)" 
+              <!-- Info -->
+              <div class="p-4">
+                <h3 class="font-semibold text-gray-800 text-sm mb-1 truncate">{{ product.name }}</h3>
+
+                <!-- Stars -->
+                <div class="flex gap-0.5 mb-2">
+                  <svg v-for="i in 5" :key="i" class="w-3 h-3 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                  </svg>
+                </div>
+
+                <!-- Price + Stock -->
+                <div class="flex items-center justify-between mb-3">
+                  <div>
+                    <span class="text-[#c8566b] font-bold text-base">£{{ formatPrice(product.price) }}</span>
+                    <span v-if="product.compare_price && product.compare_price > product.price"
+                          class="ml-1.5 text-gray-400 line-through text-xs">
+                      £{{ formatPrice(product.compare_price) }}
+                    </span>
+                  </div>
+                  <span v-if="product.stock_quantity === 0" class="text-xs text-red-400 font-medium">Out of stock</span>
+                </div>
+
+                <!-- Add to Cart -->
+                <button
+                  @click="addToCart(product)"
                   :disabled="isAddingToCart[product.id] || product.stock_quantity === 0"
-                  class="bg-purple-600 hover:bg-purple-700 disabled:bg-gray-500 disabled:cursor-not-allowed text-white px-4 py-2 rounded-lg transition-colors duration-200 group-hover:scale-105 transform flex items-center space-x-1"
+                  class="w-full flex items-center justify-center gap-2 bg-[#c8566b] disabled:bg-gray-300 disabled:cursor-not-allowed text-white text-xs font-semibold py-2.5 rounded-full hover:bg-[#b04860] hover:shadow-md hover:shadow-rose-200 transition-all duration-200"
                 >
-                  <span v-if="isAddingToCart[product.id]" class="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></span>
-                  <span v-else-if="product.stock_quantity === 0">Out of Stock</span>
+                  <span v-if="isAddingToCart[product.id]" class="animate-spin rounded-full h-3.5 w-3.5 border-2 border-white border-t-transparent"></span>
+                  <svg v-else class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                  </svg>
+                  <span v-if="product.stock_quantity === 0">Out of Stock</span>
                   <span v-else>Add to Cart</span>
                 </button>
               </div>
             </div>
-          </div>
-        </div>
-      </div>
-    </section>
+          </template>
 
-    <!-- Features Section -->
-    <section class="py-20 px-4 sm:px-6 lg:px-8">
-      <div class="max-w-7xl mx-auto">
-        <div class="text-center mb-16">
-          <h2 class="text-4xl font-bold text-white mb-4">Why Choose ShopElite?</h2>
-          <p class="text-gray-300 text-lg">Experience shopping redefined</p>
-        </div>
-        
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div v-for="feature in features" :key="feature.id" 
-               class="text-center group hover:transform hover:scale-105 transition-all duration-300">
-            <div class="w-16 h-16 bg-gradient-to-r from-purple-600 to-pink-600 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:shadow-2xl group-hover:shadow-purple-500/25">
-              <div class="text-white text-2xl">{{ feature.icon }}</div>
+          <!-- Fallback static demo products if no DB products -->
+          <template v-else>
+            <div
+              v-for="demo in demoProducts"
+              :key="demo.name"
+              class="group bg-[#fdf7f8] rounded-2xl overflow-hidden border border-rose-100 hover:border-[#c8566b]/30 hover:shadow-xl hover:shadow-rose-100 transition-all duration-300 hover:-translate-y-1"
+            >
+              <div class="aspect-square bg-[#f9edef] overflow-hidden">
+                <img :src="demo.image" :alt="demo.name" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              </div>
+              <div class="p-4">
+                <h3 class="font-semibold text-gray-800 text-sm mb-1">{{ demo.name }}</h3>
+                <div class="flex gap-0.5 mb-2">
+                  <svg v-for="i in 5" :key="i" class="w-3 h-3 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                  </svg>
+                </div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-[#c8566b] font-bold text-base">£{{ demo.price }}</span>
+                </div>
+                <button class="w-full flex items-center justify-center gap-2 bg-[#c8566b] text-white text-xs font-semibold py-2.5 rounded-full hover:bg-[#b04860] hover:shadow-md hover:shadow-rose-200 transition-all duration-200">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                  </svg>
+                  Add to Cart
+                </button>
+              </div>
             </div>
-            <h3 class="text-xl font-semibold text-white mb-4">{{ feature.title }}</h3>
-            <p class="text-gray-300">{{ feature.description }}</p>
-          </div>
+          </template>
         </div>
       </div>
     </section>
 
-    <!-- Newsletter Section -->
-    <section class="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-r from-[#FB8DA0] to-pink-600/50">
-      <div class="max-w-4xl mx-auto text-center">
-        <h2 class="text-4xl font-bold text-white mb-4">Stay in the Loop</h2>
-        <p class="text-gray-300 text-lg mb-8">Get exclusive deals, new arrivals, and insider updates delivered to your inbox.</p>
-        
-        <div class="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
-          <input 
-            v-model="email"
-            type="email" 
-            placeholder="Enter your email" 
-            class="flex-1 px-6 py-4 rounded-full bg-white/10 backdrop-blur-lg border border-white/20 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500"
-          >
-          <button 
-            @click="subscribeNewsletter"
-            class="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-8 py-4 rounded-full font-semibold transition-all duration-300 transform hover:scale-105"
-          >
-            Subscribe
-          </button>
+    <!-- ═══════════════════════════════════════════
+         OUR MISSION BANNER
+    ═══════════════════════════════════════════ -->
+    <section class="py-20 px-4 sm:px-6 lg:px-8 bg-[#fdf1f3] relative overflow-hidden">
+      <!-- Decorative paws -->
+      <div class="absolute left-4 bottom-4 opacity-10 text-8xl pointer-events-none select-none" aria-hidden="true">🐾</div>
+      <div class="absolute right-4 top-4 opacity-10 text-7xl pointer-events-none select-none" aria-hidden="true">🐾</div>
+
+      <div class="max-w-3xl mx-auto text-center">
+        <p class="text-xs font-semibold tracking-[0.3em] uppercase text-[#c8566b]/70 mb-4">Our Mission</p>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-800 mb-5" style="font-family:'Playfair Display',serif;">
+          Happier Dogs. Healthier Lives.
+        </h2>
+        <p class="text-gray-500 leading-relaxed text-sm max-w-xl mx-auto mb-8">
+          We're passionate about providing high-quality, fun and safe toys that help dogs play, stay active, and feel loved — because they truly are family.
+        </p>
+
+        <!-- Script signature -->
+        <div class="flex items-center justify-center gap-3">
+          <span class="text-2xl text-[#c8566b]/70" style="font-family:'Dancing Script',cursive;">PawJoy Team</span>
+          <span class="text-xl">🐾</span>
         </div>
-        
-        <div v-if="subscriptionMessage" class="mt-4 text-green-400">
-          {{ subscriptionMessage }}
+
+        <!-- Decorative heart -->
+        <div class="absolute right-16 bottom-8 hidden md:block" aria-hidden="true">
+          <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" class="opacity-20">
+            <path d="M40 68S8 50 8 26a16 16 0 0132 0 16 16 0 0132 0C72 50 40 68 40 68z" stroke="#c8566b" stroke-width="3" fill="none"/>
+          </svg>
         </div>
       </div>
     </section>
-    <!-- Footer -->
-    <Footer/>
-   
+
+    <Footer />
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, reactive, onMounted, watch } from 'vue'
-import { Head, router } from '@inertiajs/vue3'
 import NavMenu from '@/components/customer/NavMenu.vue'
-import Logo from '@/components/customer/Logo.vue'
 import Footer from '@/components/customer/Footer.vue'
 import { useCartStore } from '@/stores/cart'
 
-const backgroundColor = ref('bg-gradient-to-br from-[#FB4570] via-[#FB8DA0] to-[#FB4570]')
-
 const cart = useCartStore()
 
-// TypeScript interfaces
+// ── Types ─────────────────────────────────────
 interface Product {
   id: number
-  [key: string]: any
   name: string
   sku: string
   price: number
   compare_price?: number | null
-  cost_price?: number | null
   stock_quantity: number
-  min_stock_level?: number
   track_stock: boolean
-  weight?: number | string
-  dimensions?: string
-  brand_id?: number | string
   short_description: string
   description: string
-  meta_title?: string
-  meta_description?: string
   is_active: boolean
   is_featured: boolean
   is_digital: boolean
   category_ids: Array<number | string>
-  images: Array<{
-    id: number
-    image_path: string
-    alt_text?: string
-  }>
+  images: Array<{ id: number; image_path: string; alt_text?: string }>
   attributes: Record<string, any>
+  [key: string]: any
 }
 
-interface Feature {
-  id: number
-  title: string
-  description: string
-  icon: string
-}
-
-// Props (would come from Laravel/Inertia)
+// ── Props ──────────────────────────────────────
 const props = defineProps<{
-  products: any
-  featuredProducts: any
+  featuredProducts?: Product[]
+  latestProducts?: Product[]
   cart?: any
   summary?: any
 }>()
 
-// Initialize cart with server data
+// ── Cart ───────────────────────────────────────
 onMounted(() => {
-  if (props.cart && props.summary) {
-    cart.initializeCart()
-  }
-  console.log('featuredProducts', props.featuredProducts)
+  if (props.cart && props.summary) cart.initializeCart()
 })
 
-// Reactive data
-const email = ref('')
-const subscriptionMessage = ref('')
+const isAddingToCart = reactive<Record<number, boolean>>({})
 const showSuccessMessage = ref(false)
 const successMessage = ref('')
 const loadingMessage = ref('')
 
-// Track individual product loading states
-const isAddingToCart = reactive<Record<number, boolean>>({})
-
-// Sample data (would typically come from Laravel backend via Inertia props)
-const features = ref<Feature[]>([
-  {
-    id: 1,
-    title: 'Fast Delivery',
-    description: 'Get your orders delivered within 24 hours with our express shipping',
-    icon: '🚀'
-  },
-  {
-    id: 2,
-    title: 'Premium Quality',
-    description: 'Every product is carefully curated and quality-tested',
-    icon: '⭐'
-  },
-  {
-    id: 3,
-    title: '24/7 Support',
-    description: 'Our customer service team is always here to help you',
-    icon: '💬'
-  }
-])
-
-// Methods
-const formatPrice = (price: number): string => {
-  return Number(price).toFixed(2)
-}
+const formatPrice = (price: number): string => Number(price).toFixed(2)
+const getImageUrl  = (path: string) => `/storage/${path}`
 
 const addToCart = async (product: Product) => {
-  // Check if product is available
-  if (!product.is_active || product.stock_quantity === 0) {
-    showNotification('Product is not available', 'error')
-    return
-  }
-
-  // Set individual loading state
+  if (!product.is_active || product.stock_quantity === 0) return
   isAddingToCart[product.id] = true
-  loadingMessage.value = `Adding ${product.name} to cart...`
-
+  loadingMessage.value = `Adding ${product.name}…`
   try {
-    // Prepare CartItem object with quantity
-    const cartItem = {
-      id: product.id,
-      name: product.name,
-      price: product.price,
-      quantity: 1
-    }
-    // Call the cart store method (this will handle Laravel communication)
-    await cart.addItem(cartItem)
-
-    // Show success message if no error occurred
+    await cart.addItem({ id: product.id, name: product.name, price: product.price, quantity: 1 })
     if (!cart.lastSyncError) {
-      showNotification(`${product.name} added to cart!`, 'success')
+      successMessage.value = `${product.name} added to cart!`
+      showSuccessMessage.value = true
+      setTimeout(() => { showSuccessMessage.value = false }, 3000)
     }
-    
-  } catch (error) {
-    console.error('Failed to add product to cart:', error)
-    showNotification('Failed to add product to cart', 'error')
+  } catch {
+    // error handled by cart store
   } finally {
     isAddingToCart[product.id] = false
     loadingMessage.value = ''
   }
 }
 
-const showNotification = (message: string, type: 'success' | 'error') => {
-  if (type === 'success') {
-    successMessage.value = message
-    showSuccessMessage.value = true
-    
-    // Auto-hide success message after 3 seconds
-    setTimeout(() => {
-      showSuccessMessage.value = false
-    }, 3000)
-  }
-  // Error messages are handled by the cart store's lastSyncError
-}
-
-const subscribeNewsletter = () => {
-  if (email.value) {
-    // This would typically make an API call to Laravel backend
-    subscriptionMessage.value = 'Successfully subscribed! Welcome to ShopElite.'
-    email.value = ''
-    
-    // Clear message after 3 seconds
-    setTimeout(() => {
-      subscriptionMessage.value = ''
-    }, 3000)
-  }
-}
-
-// Lifecycle
-onMounted(() => {
-  // Add scroll animations
-  const observerOptions = {
-    threshold: 0.1,
-    rootMargin: '0px 0px -50px 0px'
-  }
-  
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('animate-fade-in')
-      }
-    })
-  }, observerOptions)
-  
-  // Observe all sections
-  document.querySelectorAll('section').forEach(section => {
-    observer.observe(section)
-  })
-})
-
-const getImageUrl = (path: any) => {
-  return `/storage/${path}`
-}
-
-// Watch for cart loading state changes to provide better UX
-watch(() => cart.isLoading, (isLoading) => {
-  if (!isLoading) {
-    // Clear individual loading states when global loading stops
-    Object.keys(isAddingToCart).forEach(key => {
-      isAddingToCart[Number(key)] = false
-    })
+watch(() => cart.isLoading, (loading) => {
+  if (!loading) {
+    Object.keys(isAddingToCart).forEach(k => { isAddingToCart[+k] = false })
     loadingMessage.value = ''
   }
 })
+
+// ── Static data ───────────────────────────────
+const categories = [
+  { name: 'Plush Toys',       desc: 'Soft, cuddly and perfect for gentle play.',   image: '/images/toy_plush.png',      href: '/products' },
+  { name: 'Rope Toys',        desc: 'Great for chewing, tugging and dental health.',image: '/images/toy_rope.png',       href: '/products' },
+  { name: 'Treat Toys',       desc: "Keep their mind active and reward their curiosity.", image: '/images/toy_treat_ball.png', href: '/products' },
+  { name: 'Durable Chew Toys',desc: 'Built for strong jaws and endless fun.',      image: '/images/toy_chew_bone.png',  href: '/products' },
+]
+
+const whyUs = [
+  {
+    title: 'Premium Quality',
+    desc:  'Safe, durable and pet-approved materials.',
+    icon:  `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>`,
+  },
+  {
+    title: 'Happier Dogs',
+    desc:  'Keeps your dog active, healthy and entertained.',
+    icon:  `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-width="1.8"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg>`,
+  },
+  {
+    title: 'Fast UK Shipping',
+    desc:  'Get your favourite toys delivered to your door.',
+    icon:  `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>`,
+  },
+  {
+    title: 'Trusted by Dog Owners',
+    desc:  'Thousands of happy tails and growing every day.',
+    icon:  `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>`,
+  },
+]
+
+const demoProducts = [
+  { name: 'Buddy the Bear Plush', price: '12.99', image: '/images/toy_plush.png' },
+  { name: 'Rope Tug Toy',         price: '9.99',  image: '/images/toy_rope.png' },
+  { name: 'Treat Ball',           price: '10.99', image: '/images/toy_treat_ball.png' },
+  { name: 'Rubber Chew Bone',     price: '8.99',  image: '/images/toy_chew_bone.png' },
+]
 </script>
 
 <style>
-/* Add some custom animations */
-@keyframes fade-in {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Dancing+Script:wght@600&display=swap');
 
-@keyframes slide-up {
-  from { opacity: 0; transform: translateY(30px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.animate-fade-in {
-  animation: fade-in 0.6s ease-out forwards;
-}
-
-.animate-slide-up {
-  animation: slide-up 0.8s ease-out forwards;
-}
-
-.line-clamp-2 {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
+.fade-enter-active,
+.fade-leave-active { transition: opacity 0.3s ease, transform 0.3s ease; }
+.fade-enter-from,
+.fade-leave-to { opacity: 0; transform: translateY(-6px); }
 </style>

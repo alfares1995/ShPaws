@@ -6,10 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class OrderAddress extends Model
 {
-    //
     protected $fillable = [
         'order_id',
-        'address_type',
+        'type',
         'first_name',
         'last_name',
         'company',
@@ -19,16 +18,16 @@ class OrderAddress extends Model
         'state',
         'postal_code',
         'country',
-        'phone_number',
+        'phone',
     ];
+
     protected $casts = [
-        'address_type' => 'string', // e.g., 'shipping', 'billing'
-        'phone_number' => 'string',
+        'type' => 'string',
+        'phone' => 'string',
     ];
-       // Relationships
+
     public function order()
     {
         return $this->belongsTo(Order::class);
     }
-    
 }

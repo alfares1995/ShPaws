@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use App\Models\Product;
 use App\Models\ShoppingCart;
@@ -45,17 +44,28 @@ class CartController extends Controller
 
     public function add(Request $request, Product $product)
     {
-        ShoppingCart::updateOrCreate(
-            [
+        $cartItem = ShoppingCart::query()
+            ->where('product_id', $product->id)
+            ->when(auth()->check(), function ($query) {
+                $query->where('user_id', auth()->id())
+                    ->whereNull('session_id');
+            }, function ($query) {
+                $query->where('session_id', session()->getId())
+                    ->whereNull('user_id');
+            })
+            ->first();
+
+        if ($cartItem) {
+            $cartItem->increment('quantity');
+        } else {
+            ShoppingCart::create([
                 'product_id' => $product->id,
-                'user_id'    => auth()->id(),
+                'user_id' => auth()->id(),
                 'session_id' => auth()->check() ? null : session()->getId(),
-                'price'      => $product->price,
-            ],
-            [
-                'quantity' => DB::raw('quantity + 1')
-            ]
-        );
+                'price' => $product->price,
+                'quantity' => 1,
+            ]);
+        }
 
         return redirect()->back()->with('success', 'Product added to cart.');
     }

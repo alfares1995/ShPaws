@@ -184,18 +184,23 @@ const hasItem = computed(() => items.value.length > 0)
     return item ? item.quantity : 0
   }
 
-  const isLoading = computed(() => items.value.length === 0)
+  const isLoading = ref(false)
   const lastSyncError = ref<string | null>(null)
   const clearError = () => {
     lastSyncError.value = null
   }
 
   const initializeCart = async () => {
+    isLoading.value = true
     try {
       const response = await axios.get('/cart/items')
       items.value = response.data
+      lastSyncError.value = null
     } catch (error) {
       console.error('Failed to initialize cart:', error)
+      lastSyncError.value = 'Failed to load cart'
+    } finally {
+      isLoading.value = false
     }
   }
 

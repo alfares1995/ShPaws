@@ -2,180 +2,164 @@
 import { ref } from 'vue'
 import { Link, router } from '@inertiajs/vue3'
 import Logo from './Logo.vue'
-import { BookOpen, Folder, LayoutGrid, ShoppingCart } from 'lucide-vue-next';
+import { Search, User, ShoppingCart, X, Menu } from 'lucide-vue-next'
 import { useCartStore } from '@/stores/cart'
-import MiniCart from '../customer/MiniCart.vue';
-
-
-import 'primeicons/primeicons.css'
-
-
-
-const showCartDropdown = ref(false)
-const toggleCartDropdown = () => {
-  showCartDropdown.value = !showCartDropdown.value
-}
-
-
-
-
-// refs for dynamic styling
-const textColor = ref('text-black-300')
-const hoverColor = ref('hover:text-white')
 
 const cart = useCartStore()
-
 cart.getItems()
 
-// Define a type for a menu item
-interface NavItem {
-  id: number
-  name: string | null
-  href: string
-  icon: any | null // Accepts a component or null
-}
-
-
-
-// Create reactive nav items
-const navItems = ref<NavItem[]>([
-  {
-    name: 'Home', href: '/', icon: null,
-    id: 0
-  },
-  {
-    name: 'Products', href: '/products', icon: null,
-    id: 1
-  },
-  {
-    name: 'Categories', href: '/categories', icon: null,
-    id: 2
-  },
-  {
-    name: 'Contact', href: '/chat', icon: null,
-    id: 3
-  },
-  {
-    name: 'About Us', href: '/about', icon: null,
-    id: 4
-  },
-  {
-    name: 'Blog', href: '/blog', icon: null,
-    id: 5
-  },
-  {
-    name: 'FAQ', href: '/faq', icon: null,
-    id: 6
-  },
- 
-  
-])
-
-// Reactive state for mobile menu
-// This state will control the visibility of the mobile menu
+const showCartDropdown = ref(false)
 const mobileMenuOpen = ref(false)
 
-const toggleMobileMenu = () => {
-  mobileMenuOpen.value = !mobileMenuOpen.value
-}
-const handleMouseOver = (id: number) => {
-  // Handle mouse over event for the icon
-  
-}
-function removeFromCart(productId: number) {
-  router.delete(`/cart/remove/${productId}`)
-}
+const navItems = [
+  { name: 'Home',     href: '/' },
+  { name: 'Shop',     href: '/products' },
+  { name: 'About Us', href: '/about' },
+  { name: 'Contact',  href: '/chat' },
+]
 </script>
-<template>
-    <!-- Navigation -->
-    <nav class="fixed top-0 w-full z-50 bg-white/20 backdrop-blur-lg border-b border-white/10">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between items-center h-20">
-         <logo/>
-          <div  class="hidden md:block">
-            <div class="flex items-center space-x-8">
-                <div v-for="item in navItems" :key="item.id">
-                    <Link :href="item.href" :class="[textColor, hoverColor, 'transition-colors duration-200', 'flex', 'items-center', 'gap-2']">
-                      <component @click="toggleCartDropdown" v-if="item.icon" :is="item.icon" class="w-8 h-8 text-black" />
-                      {{ item.name }}
-                    </Link>
-                    
-                </div>
-                <div class="relative">
-  <button @click="toggleCartDropdown" class="relative flex items-center gap-2">
-    <ShoppingCart class="w-8 h-8" />
-    <span
-      v-if="cart.itemCount > 0"
-      class="absolute -top-2 -right-2 bg-red-600 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center"
-    >
-      {{ cart.itemCount }}
-    </span>
-  </button>
 
-  <!-- Cart Dropdown -->
-  <div v-if="showCartDropdown" class="absolute right-0 mt-2 w-64 bg-white text-black rounded-lg shadow-xl z-50 p-4">
-    <h3 class="font-bold mb-2">Your Cart</h3>
-    <div v-if="cart.itemCount > 0">
-      <div v-for="item in cart.items" :key="item.id" class="mb-2">
-        <div class="flex justify-between items-center">
-          <span>{{ item.name }}</span>
-          <span>£{{ item.price * item.quantity }}</span>
-          <input type="text" v-model.number="item.quantity" class="w-12 text-center border rounded" @change="cart.updateQuantity(item.id, item.quantity)" />
-          <span>x{{ item.quantity }}</span>
-          <button @click="cart.removeItem(item.id)" class="text-red-600 hover:text-red-800">
-            Remove
+<template>
+  <nav class="fixed top-0 w-full z-50 bg-white shadow-sm border-b border-rose-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+
+        <!-- Logo -->
+        <Logo />
+
+        <!-- Desktop Nav Links -->
+        <div class="hidden md:flex items-center gap-8">
+          <Link
+            v-for="item in navItems"
+            :key="item.name"
+            :href="item.href"
+            class="text-sm font-medium text-gray-600 hover:text-[#c8566b] transition-colors duration-200 relative group"
+          >
+            {{ item.name }}
+            <span class="absolute -bottom-0.5 left-0 h-0.5 w-0 bg-[#c8566b] transition-all duration-200 group-hover:w-full rounded-full"></span>
+          </Link>
+        </div>
+
+        <!-- Right Icons -->
+        <div class="flex items-center gap-4">
+          <!-- Search -->
+          <button class="text-gray-500 hover:text-[#c8566b] transition-colors duration-200 hidden md:block">
+            <Search class="w-5 h-5" />
+          </button>
+
+          <!-- Account -->
+          <Link :href="route('login')" class="text-gray-500 hover:text-[#c8566b] transition-colors duration-200 hidden md:block">
+            <User class="w-5 h-5" />
+          </Link>
+
+          <!-- Cart -->
+          <div class="relative">
+            <button
+              @click="showCartDropdown = !showCartDropdown"
+              class="relative text-gray-500 hover:text-[#c8566b] transition-colors duration-200"
+              id="cart-btn"
+            >
+              <ShoppingCart class="w-5 h-5" />
+              <span
+                v-if="cart.itemCount > 0"
+                class="absolute -top-2 -right-2 bg-[#c8566b] text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold"
+              >
+                {{ cart.itemCount }}
+              </span>
+            </button>
+
+            <!-- Cart Dropdown -->
+            <Transition name="fade-down">
+              <div v-if="showCartDropdown" class="absolute right-0 mt-3 w-72 bg-white rounded-2xl shadow-2xl border border-rose-100 z-50 p-4">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="font-semibold text-gray-800">Your Cart</h3>
+                  <button @click="showCartDropdown = false" class="text-gray-400 hover:text-gray-600">
+                    <X class="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div v-if="cart.itemCount > 0">
+                  <div v-for="item in cart.items" :key="item.id" class="flex items-center gap-3 py-2 border-b border-gray-100 last:border-0">
+                    <div class="flex-1 min-w-0">
+                      <p class="text-sm font-medium text-gray-800 truncate">{{ item.name }}</p>
+                      <p class="text-xs text-gray-500">£{{ item.price }} × {{ item.quantity }}</p>
+                    </div>
+                    <div class="flex items-center gap-1">
+                      <span class="text-sm font-semibold text-[#c8566b]">£{{ (item.price * item.quantity).toFixed(2) }}</span>
+                      <button @click="cart.removeItem(item.id)" class="ml-2 text-gray-300 hover:text-red-500 transition-colors">
+                        <X class="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                  <div class="mt-3 flex items-center justify-between">
+                    <span class="font-bold text-gray-800">Total: <span class="text-[#c8566b]">£{{ cart.totalPrice }}</span></span>
+                  </div>
+                  <div class="mt-3 flex flex-col gap-2">
+                    <Link href="/cart" class="w-full text-center bg-[#f4d0d7] text-[#c8566b] font-semibold py-2 rounded-full hover:bg-[#f0bcc6] transition-colors text-sm">
+                      View Cart
+                    </Link>
+                    <Link href="/checkout" class="w-full text-center bg-[#c8566b] text-white font-semibold py-2 rounded-full hover:bg-[#b04860] transition-colors text-sm">
+                      Checkout
+                    </Link>
+                  </div>
+                </div>
+                <div v-else class="py-6 text-center">
+                  <ShoppingCart class="w-10 h-10 text-gray-200 mx-auto mb-2" />
+                  <p class="text-sm text-gray-400">Your cart is empty</p>
+                </div>
+              </div>
+            </Transition>
+          </div>
+
+          <!-- Mobile Hamburger -->
+          <button @click="mobileMenuOpen = !mobileMenuOpen" class="md:hidden text-gray-500 hover:text-[#c8566b]">
+            <Menu v-if="!mobileMenuOpen" class="w-6 h-6" />
+            <X v-else class="w-6 h-6" />
           </button>
         </div>
       </div>
-      <h1 class="font-bold mt-4">Total: £{{ cart.totalPrice }}</h1>  
     </div>
-    <div v-else class="text-sm text-gray-500">Your cart is empty.</div>
-    <div class="mt-4 text-center">
-      <Link href="/cart" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-full transition-all duration-200 transform hover:scale-105">
-        View Cart
-      </Link>
-      <Link href="/checkout" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-full transition-all duration-200 transform hover:scale-105">
-        Checkout
-      </Link>
-    </div>
-  </div>
-</div>
 
-
-                <Link :href="route('login')" class="bg-yellow-600 hover:bg-yellow-700 text-white px-6 py-2 rounded-full transition-all duration-200 transform hover:scale-105">
-                  Sign In
-                </Link>
-            </div>
-           
-          </div>
-           
-          <div class="md:hidden">
-            <button @click="toggleMobileMenu" :class="[textColor, hoverColor]">
-              <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
-            </button>
-          </div>
-        </div>
-      </div>
-      
-      <!-- Mobile menu -->
-      <div v-if="mobileMenuOpen" class="md:hidden bg-black/30 backdrop-blur-lg">
-        <div class="px-2 pt-2 pb-3 space-y-1">
-            <div v-for="item in navItems" :key="item.id">
-                <Link :href="item.href" :class="[textColor, hoverColor, 'block px-3 py-2', 'flex', 'items-center', 'gap-2']">
-                  <component v-if="item.icon" :is="item.icon" class="w-4 h-4" />
-                  {{ item.name }}
-                </Link>
-            </div>
-        </div>
-        <Link :href="route('login')">
-        <button  class="w-full text-left px-3 py-2 bg-purple-600 text-white rounded-lg mt-2">
+    <!-- Mobile Menu -->
+    <Transition name="slide-down">
+      <div v-if="mobileMenuOpen" class="md:hidden bg-white border-t border-rose-100 shadow-lg">
+        <div class="px-4 py-4 flex flex-col gap-3">
+          <Link
+            v-for="item in navItems"
+            :key="item.name"
+            :href="item.href"
+            class="text-sm font-medium text-gray-600 hover:text-[#c8566b] py-1.5 transition-colors"
+            @click="mobileMenuOpen = false"
+          >
+            {{ item.name }}
+          </Link>
+          <Link :href="route('login')" class="mt-2 text-center bg-[#c8566b] text-white font-semibold py-2 rounded-full text-sm">
             Sign In
-        </button></Link>
+          </Link>
+        </div>
       </div>
-    </nav>
-
-
-
+    </Transition>
+  </nav>
 </template>
+
+<style scoped>
+.fade-down-enter-active,
+.fade-down-leave-active {
+  transition: all 0.2s ease;
+}
+.fade-down-enter-from,
+.fade-down-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+.slide-down-enter-active,
+.slide-down-leave-active {
+  transition: all 0.25s ease;
+}
+.slide-down-enter-from,
+.slide-down-leave-to {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+</style>
