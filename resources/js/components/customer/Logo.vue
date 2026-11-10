@@ -13,7 +13,7 @@ import { Link } from '@inertiajs/vue3'
       <path d="M20 38C12 38 6 31 6 24C6 18 12 14 20 14C28 14 34 18 34 24C34 31 28 38 20 38Z" fill="#c8566b"/>
     </svg>
     <div class="flex flex-col leading-tight">
-      <span class="text-xl font-extrabold tracking-tight text-[#c8566b]" style="font-family:'Playfair Display',serif;">PawJoy</span>
+      <span class="text-xl font-extrabold tracking-tight text-[#c8566b]" style="font-family:'Playfair Display',serif;">ShPaws</span>
       <span class="text-[9px] tracking-[0.18em] uppercase text-[#c8566b]/70 font-medium -mt-0.5">Toys for Happier Tails</span>
     </div>
   </Link>

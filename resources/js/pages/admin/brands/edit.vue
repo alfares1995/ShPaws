@@ -1,278 +1,147 @@
 <script lang="ts" setup>
+import { ref } from 'vue'
 import { useForm } from '@inertiajs/vue3'
-import { usePage } from '@inertiajs/vue3'
-import { ref, watch } from 'vue'
-import Form from '@/components/admin/ui/form/Form.vue'
-import Label from '@/components/admin/ui/label/Label.vue'
-import InputText from 'primevue/inputtext';
-import Textarea from 'primevue/textarea'
-import Checkbox from 'primevue/checkbox'
-import Button from 'primevue/button'
-import FileUpload from 'primevue/fileupload';
-import { useToast } from "primevue/usetoast";
-import Toast from 'primevue/toast';
-
-const toast = useToast();
-const page = usePage()
-const editDialog = ref(false);
+import { Save, Upload, X } from 'lucide-vue-next'
 
 const props = defineProps<{
-  brand: {
-    id: number;
-    name: string;
-    slug?: string;
-    description?: string;
-    logo?: string;
-    website?: string;
-    is_active: boolean;
-  },
+    brand: {
+        id: number;
+        name: string;
+        slug?: string;
+        description?: string;
+        logo?: string;
+        website?: string;
+        is_active: boolean;
+    };
 }>()
 
+const emit = defineEmits(['close', 'submit'])
+
 const form = useForm({
-  name: props.brand.name || '',
-  slug: props.brand.slug || '',
-  description: props.brand.description || '',
-  logo: null as File | null,
-  website: props.brand.website || '',
-  is_active: props.brand.is_active ?? false,
-  _method: 'PUT' as string, // Add _method to form definition
+    name: props.brand.name || '',
+    slug: props.brand.slug || '',
+    description: props.brand.description || '',
+    logo: null as File | null,
+    website: props.brand.website || '',
+    is_active: Boolean(props.brand.is_active),
+    _method: 'PUT',
 })
 
-// Auto-generate slug from name if slug is empty
-watch(() => form.name, (newName) => {
-  if (!form.slug || form.slug === '') {
-    form.slug = newName
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '');
-  }
-});
+const logoPreview = ref<string | null>(null)
 
-// Handle logo change
-function handleLogoChange(event: any) {
-  const files = event.files || event.target?.files;
-  const file = files?.[0];
-  
-  if (file) {
-    // Validate file size (2MB max)
-    if (file.size > 2 * 1024 * 1024) {
-      toast.add({ 
-        severity: 'error', 
-        summary: 'Error', 
-        detail: 'File size must be less than 2MB', 
-        life: 3000 
-      });
-      return;
+const handleLogoChange = (e: Event) => {
+    const target = e.target as HTMLInputElement
+    if (target.files && target.files.length > 0) {
+        const file = target.files[0]
+        form.logo = file
+        logoPreview.value = URL.createObjectURL(file)
     }
-    
-    // Validate file type
-    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
-    if (!allowedTypes.includes(file.type)) {
-      toast.add({ 
-        severity: 'error', 
-        summary: 'Error', 
-        detail: 'Please select a valid image file (JPG, PNG, GIF, WEBP)', 
-        life: 3000 
-      });
-      return;
-    }
-    
-    form.logo = file;
-  }
 }
 
-// Remove logo
-function removeLogo() {
-  form.logo = null;
-}
-
-// Submit handler
 const submit = () => {
-  // Clear previous errors
-  form.clearErrors();
-
-  // Add _method to form data for PUT request
-  form._method = 'PUT';
-
-  form.post(route('admin.brands.update', props.brand.id), {
-    forceFormData: true, // Important for file uploads
-    onSuccess: () => {
-      toast.add({ 
-        severity: 'success', 
-        summary: 'Success', 
-        detail: 'Brand updated successfully!', 
-        life: 3000 
-      });
-      editDialog.value = false; // Close dialog on success
-    },
-    onError: (errors) => {
-      console.error('Form submission errors:', errors);
-      toast.add({ 
-        severity: 'error', 
-        summary: 'Error', 
-        detail: 'Please check the form for errors', 
-        life: 3000 
-      });
-    },
-  });
-}
-
-// Check if form has changes
-const hasChanges = () => {
-  return form.isDirty;
+    form.post(route('admin.brands.update', props.brand.id), {
+        forceFormData: true,
+        preserveScroll: true,
+        onSuccess: () => {
+            emit('submit')
+            emit('close')
+        },
+    })
 }
 </script>
 
 <template>
-  <Form @submit="submit">
-    <!-- Name Field -->
-    
-      <Label for="name" class="block text-sm font-medium text-gray-700">
-        Name <span class="text-red-500">*</span>
-      </Label>
-      <InputText 
-        id="name"
-        v-model="form.name" 
-        type="text" 
-        
-        :class="{ 'border-red-500': form.errors.name }"
-        placeholder="Enter brand name"
-      />
-      <span v-if="form.errors.name" class="text-red-500 text-sm block mt-1">
-        {{ form.errors.name }}
-      </span>
-    
-
-    <!-- Slug Field -->
-    
-      <Label for="slug" class="block text-sm font-medium text-gray-700">Slug</Label>
-      <InputText 
-        id="slug"
-        v-model="form.slug" 
-        type="text" 
-        :class="{ 'border-red-500': form.errors.slug }"
-        placeholder="Auto-generated from name"
-      />
-      <small class="text-gray-500">Leave empty to auto-generate from name</small>
-      <span v-if="form.errors.slug" class="text-red-500 text-sm block mt-1">
-        {{ form.errors.slug }}
-      </span>
-    
-
-    <!-- Description Field -->
-   
-      <Label for="description" class="block text-sm font-medium text-gray-700">Description</Label>
-      <Textarea 
-        id="description"
-        v-model="form.description" 
-        rows="3" 
-        :class="{ 'border-red-500': form.errors.description }"
-        placeholder="Enter brand description"
-      />
-      <span v-if="form.errors.description" class="text-red-500 text-sm block mt-1">
-        {{ form.errors.description }}
-      </span>
-    
-
-    <!-- Logo Field -->
-    
-      <Label class="block text-sm font-medium text-gray-700">Logo</Label>
-      
-      <!-- Current Logo Preview -->
-      <div v-if="props.brand.logo && !form.logo" class="mb-3">
-        <img 
-          :src="`/storage/${props.brand.logo}`" 
-          :alt="props.brand.name"
-          class="h-16 w-16 object-cover rounded border"
-        >
-        <p class="text-sm text-gray-500 mt-1">Current logo</p>
-      </div>
-
-      <!-- New Logo Preview -->
-<!-- New Logo Preview -->
-      <div v-if="form.logo && typeof URL !== 'undefined'" class="mb-3">
-        <img 
-          :src="URL.createObjectURL(form.logo)" 
-          :alt="'New logo preview'"
-          class="h-16 w-16 object-cover rounded border"
-        >
-        <div class="flex items-center gap-2 mt-2">
-          <span class="text-sm text-green-600">New logo selected</span>
-          <Button 
-            type="button" 
-            size="small" 
-            severity="secondary" 
-            outlined
-            @click="removeLogo"
-          >
-            Remove
-          </Button>
+    <form @submit.prevent="submit" class="space-y-4 p-1">
+        <div>
+            <label class="block text-xs font-semibold text-gray-700 dark:text-neutral-300 uppercase tracking-wide mb-1.5">
+                Brand Name <span class="text-[#c8566b]">*</span>
+            </label>
+            <input
+                v-model="form.name"
+                type="text"
+                required
+                class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#c8566b]/20 focus:border-[#c8566b] transition-all"
+            />
+            <p v-if="form.errors.name" class="text-xs text-rose-500 mt-1">{{ form.errors.name }}</p>
         </div>
-      </div>
 
-      <FileUpload 
-        mode="basic" 
-        name="logo" 
-        accept="image/*" 
-        :maxFileSize="2048000"
-        @select="handleLogoChange"
-        :auto="false"
-        chooseLabel="Choose Logo"
-        class="w-full"
-      />
-      <small class="text-gray-500">Max file size: 2MB. Formats: JPG, PNG, GIF, WEBP</small>
-      <span v-if="form.errors.logo" class="text-red-500 text-sm block mt-1">
-        {{ form.errors.logo }}
-      </span>
-    
+        <div>
+            <label class="block text-xs font-semibold text-gray-700 dark:text-neutral-300 uppercase tracking-wide mb-1.5">
+                Slug (URL Path)
+            </label>
+            <input
+                v-model="form.slug"
+                type="text"
+                class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-gray-900 dark:text-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#c8566b]/20 focus:border-[#c8566b] transition-all"
+            />
+        </div>
 
-    <!-- Website Field -->
-    
-      <Label for="website" class="block text-sm font-medium text-gray-700">Website</Label>
-      <InputText 
-        id="website"
-        v-model="form.website" 
-        type="url" 
-        class="input w-full"
-        :class="{ 'border-red-500': form.errors.website }"
-        placeholder="https://example.com"
-      />
-      <span v-if="form.errors.website" class="text-red-500 text-sm block mt-1">
-        {{ form.errors.website }}
-      </span>
-    
+        <div>
+            <label class="block text-xs font-semibold text-gray-700 dark:text-neutral-300 uppercase tracking-wide mb-1.5">
+                Description
+            </label>
+            <textarea
+                v-model="form.description"
+                rows="2"
+                class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#c8566b]/20 focus:border-[#c8566b] transition-all resize-none"
+            ></textarea>
+        </div>
 
-    <!-- Active Status -->
-    <div class="field mt-4">
-      <div class="flex items-center">
-        <Checkbox 
-          id="is_active"
-          v-model="form.is_active" 
-          binary
-          :class="{ 'border-red-500': form.errors.is_active }"
-        />
-        <Label for="is_active" class="ml-2 cursor-pointer">Active</Label>
-      </div>
-      <small class="text-gray-500">Check to make this brand visible to customers</small>
-      <span v-if="form.errors.is_active" class="text-red-500 text-sm block mt-1">
-        {{ form.errors.is_active }}
-      </span>
-    </div>
-    
-    <!-- Submit Button -->
-    
-      <Button 
-        type="submit" 
-        label="Update Brand" 
-        :loading="form.processing"
-        :disabled="form.processing"
-        class="flex-1"
-        @submit="editDialog = false"
-      />
-    
-    
-  </Form>
+        <div>
+            <label class="block text-xs font-semibold text-gray-700 dark:text-neutral-300 uppercase tracking-wide mb-1.5">
+                Website
+            </label>
+            <input
+                v-model="form.website"
+                type="url"
+                class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#c8566b]/20 focus:border-[#c8566b] transition-all"
+            />
+        </div>
 
-  <Toast />
+        <!-- Logo Preview & Update -->
+        <div>
+            <label class="block text-xs font-semibold text-gray-700 dark:text-neutral-300 uppercase tracking-wide mb-1.5">
+                Logo
+            </label>
+            <div class="flex items-center gap-3 mb-2">
+                <div v-if="logoPreview || brand.logo" class="w-12 h-12 rounded-xl border border-rose-100 dark:border-neutral-700 bg-white dark:bg-neutral-900 p-1 flex items-center justify-center shrink-0">
+                    <img :src="logoPreview || `/storage/${brand.logo}`" class="w-full h-full object-contain" />
+                </div>
+                <label class="border border-dashed border-rose-200 dark:border-neutral-700 hover:border-[#c8566b] rounded-xl px-4 py-2 text-center inline-block cursor-pointer text-xs text-gray-600 dark:text-neutral-300 bg-[#fdf7f8]/30 dark:bg-neutral-800/30">
+                    <span>Change Logo</span>
+                    <input @change="handleLogoChange" type="file" accept="image/*" class="hidden" />
+                </label>
+            </div>
+        </div>
+
+        <div class="pt-2">
+            <label class="flex items-center gap-2.5 cursor-pointer">
+                <input
+                    v-model="form.is_active"
+                    type="checkbox"
+                    class="w-4 h-4 rounded text-[#c8566b] focus:ring-[#c8566b] accent-[#c8566b]"
+                />
+                <span class="text-xs font-semibold text-gray-800 dark:text-neutral-200">Active Brand</span>
+            </label>
+        </div>
+
+        <div class="pt-4 flex items-center justify-end gap-2 border-t border-gray-100 dark:border-neutral-800">
+            <button
+                @click="$emit('close')"
+                type="button"
+                class="px-4 py-2 rounded-xl border border-gray-200 dark:border-neutral-700 text-xs font-semibold text-gray-600 dark:text-neutral-400 hover:bg-gray-100 dark:hover:bg-neutral-800 transition-colors"
+            >
+                Cancel
+            </button>
+            <button
+                type="submit"
+                :disabled="form.processing"
+                class="inline-flex items-center gap-1.5 bg-[#c8566b] hover:bg-[#b04860] disabled:bg-gray-400 text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition-all shadow-sm active:scale-95"
+            >
+                <Save class="w-3.5 h-3.5" />
+                <span v-if="form.processing">Saving...</span>
+                <span v-else>Update Brand</span>
+            </button>
+        </div>
+    </form>
 </template>
-

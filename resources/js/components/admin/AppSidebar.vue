@@ -5,69 +5,79 @@ import NavUser from '@/components/admin/NavUser.vue';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/admin/ui/sidebar';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/vue3';
-import { BookOpen, Folder, LayoutGrid } from 'lucide-vue-next';
-import AppLogo from '././AppLogo.vue';
+import {
+    LayoutDashboard,
+    Package,
+    Layers,
+    Tag,
+    ShoppingBag,
+    Users,
+    MessageSquare,
+    Settings,
+    Store,
+    HelpCircle
+} from 'lucide-vue-next';
+import AppLogo from './AppLogo.vue';
 
 const mainNavItems: NavItem[] = [
     {
-        title: 'Admin Dashboard',
+        title: 'Dashboard',
         href: '/admin/dashboard',
-        icon: LayoutGrid,
+        icon: LayoutDashboard,
     },
     {
-        title: 'User Management',
-        href: '/admin/users',
-        icon: LayoutGrid,
-    },
-     {
-        title: 'Category Management',
-        href: '/admin/category',
-        icon: LayoutGrid,
-    },
-    {
-        title: 'Brand Management',
-        href: '/admin/brands',
-        icon: LayoutGrid,
-    },
-    {
-        title: 'Product Management',
+        title: 'Products',
         href: '/admin/product',
-        icon: LayoutGrid,
+        icon: Package,
     },
     {
-        title: 'Order Management',
+        title: 'Categories',
+        href: '/admin/category',
+        icon: Layers,
+    },
+    {
+        title: 'Brands',
+        href: '/admin/brands',
+        icon: Tag,
+    },
+    {
+        title: 'Orders',
         href: '/admin/orders',
-        icon: LayoutGrid,
+        icon: ShoppingBag,
+    },
+    {
+        title: 'Users',
+        href: '/admin/users',
+        icon: Users,
+    },
+    {
+        title: 'Contact Messages',
+        href: '/admin/contacts',
+        icon: MessageSquare,
     },
     {
         title: 'Settings',
-        href: '/admin/settings',
-        icon: LayoutGrid,
+        href: '/settings/profile',
+        icon: Settings,
     },
-  
 ];
 
 const footerNavItems: NavItem[] = [
     {
-        title: 'Github Repo',
-        href: 'https://github.com/laravel/vue-starter-kit',
-        icon: Folder,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#vue',
-        icon: BookOpen,
+        title: 'Storefront',
+        href: '/',
+        icon: Store,
     },
 ];
 </script>
 
 <template>
-    <Sidebar collapsible="icon" variant="inset">
-        <SidebarHeader>
+    <Sidebar collapsible="icon" variant="inset" class="border-r border-rose-100/70 dark:border-neutral-800 bg-white dark:bg-neutral-900">
+        <SidebarHeader class="border-b border-rose-100/50 dark:border-neutral-800/60 pb-3">
             <SidebarMenu>
                 <SidebarMenuItem>
-                    <SidebarMenuButton size="lg" as-child>
-                        <Link :href="route('dashboard')">
+                    <SidebarMenuButton size="lg" as-child class="hover:bg-rose-50 dark:hover:bg-neutral-800">
+                        <Link :href="route('admin.dashboard')">
                             <AppLogo />
                         </Link>
                     </SidebarMenuButton>
@@ -75,11 +85,11 @@ const footerNavItems: NavItem[] = [
             </SidebarMenu>
         </SidebarHeader>
 
-        <SidebarContent>
+        <SidebarContent class="pt-2">
             <NavMain :items="mainNavItems" />
         </SidebarContent>
 
-        <SidebarFooter>
+        <SidebarFooter class="border-t border-rose-100/50 dark:border-neutral-800/60 pt-2">
             <NavFooter :items="footerNavItems" />
             <NavUser />
         </SidebarFooter>

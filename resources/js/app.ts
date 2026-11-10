@@ -37,7 +37,7 @@ createInertiaApp({
                     options: {
                         //ripple: true,
                         inputStyle: 'filled',
-                        darkModeSelector: 'light',
+                        darkModeSelector: '.dark',
                         tooltip: {
                             position: 'top',
                             showDelay: 100,

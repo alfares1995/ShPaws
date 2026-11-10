@@ -299,6 +299,8 @@
             <Link
               v-if="props.products.prev_page_url"
               :href="props.products.prev_page_url"
+              preserve-scroll
+              preserve-state
               class="w-8 h-8 rounded-full border border-rose-200 flex items-center justify-center text-gray-500 hover:border-[#c8566b] hover:text-[#c8566b] transition-colors"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -317,6 +319,8 @@
               <Link
                 v-else
                 :href="buildPageUrl(page)"
+                preserve-scroll
+                preserve-state
                 class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-all duration-200"
                 :class="page === props.products.current_page
                   ? 'bg-[#c8566b] text-white shadow-md shadow-rose-200'
@@ -330,6 +334,8 @@
             <Link
               v-if="props.products.next_page_url"
               :href="props.products.next_page_url"
+              preserve-scroll
+              preserve-state
               class="w-8 h-8 rounded-full border border-rose-200 flex items-center justify-center text-gray-500 hover:border-[#c8566b] hover:text-[#c8566b] transition-colors"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

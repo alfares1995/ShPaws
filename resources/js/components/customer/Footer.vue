@@ -6,7 +6,7 @@ const quickLinks = [
   { name: 'Home',       href: '/' },
   { name: 'Shop',       href: '/products' },
   { name: 'About Us',   href: '/about' },
-  { name: 'Contact Us', href: '/chat' },
+  { name: 'Contact Us', href: '/contact' },
 ]
 
 const serviceLinks = [
@@ -79,7 +79,7 @@ const serviceLinks = [
 
       <!-- Divider & Copyright -->
       <div class="border-t border-rose-100 pt-6 flex flex-col md:flex-row items-center justify-between gap-3">
-        <p class="text-xs text-gray-400">© {{ new Date().getFullYear() }} PawJoy. All rights reserved.</p>
+        <p class="text-xs text-gray-400">© {{ new Date().getFullYear() }} ShPaws. All rights reserved.</p>
         <div class="flex items-center gap-1 text-xs text-gray-400">
           <span>Made with</span>
           <span class="text-[#c8566b]">♥</span>

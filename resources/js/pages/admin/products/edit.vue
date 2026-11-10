@@ -1,634 +1,522 @@
-<script setup>
-import { ref, reactive, computed } from 'vue'
-import { Link, router, useForm } from '@inertiajs/vue3'
-import { 
-  ArrowLeftIcon, 
-  EyeIcon, 
-  CloudArrowUpIcon, 
-  XMarkIcon 
-} from '@heroicons/vue/24/outline'
+<script setup lang="ts">
+import { ref, computed } from 'vue'
+import { Link, router, useForm, Head } from '@inertiajs/vue3'
+import AdminLayout from '@/layouts/AdminLayout.vue'
+import {
+    ArrowLeft,
+    Upload,
+    Trash2,
+    Eye,
+    Package,
+    DollarSign,
+    Layers,
+    Image as ImageIcon,
+    Sparkles,
+    Save
+} from 'lucide-vue-next'
 
-// Props
-const props = defineProps({
-  product: Object,
-  categories: Array,
-  brands: Array,
-  attributes: Array,
-  errors: Object
-})
+const props = defineProps<{
+    product: any;
+    categories: Array<{ id: number | string; name: string }>;
+    brands: Array<{ id: number | string; name: string }>;
+    attributes?: Array<any>;
+    errors?: Record<string, string>;
+}>()
 
-// Form data
+const breadcrumbs = [
+    { title: 'Admin Dashboard', href: '/admin/dashboard' },
+    { title: 'Products', href: '/admin/product' },
+    { title: `Edit: ${props.product.name}`, href: '' },
+]
+
 const form = useForm({
-  name: props.product.name || '',
-  description: props.product.description || '',
-  short_description: props.product.short_description || '',
-  sku: props.product.sku || '',
-  price: props.product.price || '',
-  compare_price: props.product.compare_price || '',
-  cost_price: props.product.cost_price || '',
-  stock_quantity: props.product.stock_quantity || 0,
-  min_stock_level: props.product.min_stock_level || 0,
-  track_stock: props.product.track_stock || false,
-  weight: props.product.weight || '',
-  dimensions: props.product.dimensions || '',
-  brand_id: props.product.brand_id || '',
-  meta_title: props.product.meta_title || '',
-  meta_description: props.product.meta_description || '',
-  is_active: props.product.is_active || false,
-  is_featured: props.product.is_featured || false,
-  is_digital: props.product.is_digital || false,
-  category_ids: props.product.categories?.map(cat => cat.id) || [],
-  attributes: props.product.attribute_values?.reduce((acc, attr) => {
-    acc[attr.product_attribute_id] = attr.value
-    return acc
-  }, {}) || {}
+    name: props.product.name || '',
+    description: props.product.description || '',
+    short_description: props.product.short_description || '',
+    sku: props.product.sku || '',
+    price: props.product.price || '',
+    compare_price: props.product.compare_price || '',
+    cost_price: props.product.cost_price || '',
+    stock_quantity: props.product.stock_quantity ?? 0,
+    min_stock_level: props.product.min_stock_level ?? 5,
+    track_stock: Boolean(props.product.track_stock),
+    weight: props.product.weight || '',
+    dimensions: props.product.dimensions || '',
+    brand_id: props.product.brand_id || '',
+    meta_title: props.product.meta_title || '',
+    meta_description: props.product.meta_description || '',
+    is_active: Boolean(props.product.is_active),
+    is_featured: Boolean(props.product.is_featured),
+    is_digital: Boolean(props.product.is_digital),
+    category_ids: props.product.categories?.map((cat: any) => cat.id) || [],
+    attributes: props.product.attribute_values?.reduce((acc: any, attr: any) => {
+        acc[attr.product_attribute_id] = attr.value
+        return acc
+    }, {}) || {},
 })
 
-// New images handling
-const newImages = ref([])
-
-// Methods
-const handleImageUpload = (event) => {
-  const files = Array.from(event.target.files)
-  
-  files.forEach((file, index) => {
-    if (file.type.startsWith('image/')) {
-      const reader = new FileReader()
-      reader.onload = (e) => {
-        newImages.value.push({
-          file: file,
-          preview: e.target.result,
-          alt_text: '',
-          is_primary: newImages.value.length === 0 && props.product.images?.length === 0
-        })
-      }
-      reader.readAsDataURL(file)
-    }
-  })
-  
-  // Reset the input
-  event.target.value = ''
+interface NewImage {
+    file: File;
+    preview: string;
+    alt_text: string;
+    is_primary: boolean;
 }
 
-const removeNewImage = (index) => {
-  newImages.value.splice(index, 1)
-}
+const newImages = ref<NewImage[]>([])
 
-const handlePrimaryImageChange = (index) => {
-  // Only one primary image allowed
-  newImages.value.forEach((img, i) => {
-    if (i !== index) {
-      img.is_primary = false
-    }
-  })
-}
+const handleImageUpload = (event: Event) => {
+    const target = event.target as HTMLInputElement
+    if (!target.files) return
 
-const deleteImage = (imageId) => {
-  if (confirm('Are you sure you want to delete this image?')) {
-    router.delete(route('admin.product.image.destroy', { product: props.product.id, image: imageId }), {
-      preserveScroll: true,
-      onSuccess: () => {
-        // The page will be refreshed automatically
-      }
+    Array.from(target.files).forEach((file) => {
+        if (file.type.startsWith('image/')) {
+            const preview = URL.createObjectURL(file)
+            newImages.value.push({
+                file,
+                preview,
+                alt_text: '',
+                is_primary: newImages.value.length === 0 && (!props.product.images || props.product.images.length === 0),
+            })
+        }
     })
-  }
+    target.value = ''
 }
 
-const updateProduct = () => {
-  form.transform((data) => {
-    return {
-      ...data,
-      _method: 'put',
-      images: newImages.value.map(img => ({
-        image_path: img.file,
-        alt_text: img.alt_text,
-        is_primary: img.is_primary
-      }))
+const removeNewImage = (index: number) => {
+    newImages.value.splice(index, 1)
+}
+
+const setPrimaryNewImage = (index: number) => {
+    newImages.value.forEach((img, i) => {
+        img.is_primary = i === index
+    })
+}
+
+const deleteExistingImage = (imageId: number) => {
+    if (confirm('Delete this image permanently?')) {
+        router.delete(route('admin.product.image.destroy', { product: props.product.id, image: imageId }), {
+            preserveScroll: true,
+        })
     }
-  }).post(route('admin.product.update', props.product.id), {
-    forceFormData: true,
-    preserveScroll: true,
-    onSuccess: () => {
-      newImages.value = []
+}
+
+const toggleCategory = (id: number | string) => {
+    const idx = form.category_ids.indexOf(id)
+    if (idx > -1) {
+        form.category_ids.splice(idx, 1)
+    } else {
+        form.category_ids.push(id)
     }
-  })
+}
+
+const getImageUrl = (path: string) => {
+    if (!path) return ''
+    return path.startsWith('http') ? path : `/storage/${path}`
+}
+
+const submit = () => {
+    form.transform((data) => ({
+        ...data,
+        _method: 'put',
+        images: newImages.value.map(img => ({
+            image_path: img.file,
+            alt_text: img.alt_text,
+            is_primary: img.is_primary,
+        })),
+    })).post(route('admin.product.update', props.product.id), {
+        forceFormData: true,
+        preserveScroll: true,
+        onSuccess: () => {
+            newImages.value = []
+        },
+    })
 }
 
 const deleteProduct = () => {
-  if (confirm('Are you sure you want to delete this product? This action cannot be undone.')) {
-    router.delete(route('admin.product.destroy', props.product.id))
-  }
+    if (confirm(`Permanently delete "${props.product.name}"? This action cannot be undone.`)) {
+        router.delete(route('admin.product.destroy', props.product.id))
+    }
 }
-
-// Processing state
-const processing = computed(() => form.processing)
 </script>
 
-
 <template>
-  <div class="min-h-screen bg-gray-50">
-    <!-- Header -->
-    <div class="bg-white shadow-sm border-b">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between items-center py-6">
-          <div class="flex items-center space-x-4">
-            <Link 
-              :href="route('admin.product.index')" 
-              class="text-gray-400 hover:text-gray-600 transition-colors"
-            >
-              <ArrowLeftIcon class="h-6 w-6" />
-            </Link>
-            <div>
-              <h1 class="text-2xl font-bold text-gray-900">Edit Product</h1>
-              <p class="text-sm text-gray-500">Update product information and settings</p>
-            </div>
-          </div>
-          <div class="flex space-x-3">
-            <Link 
-              :href="route('admin.product.show', product.id)"
-              class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors"
-            >
-              <EyeIcon class="h-4 w-4 mr-2" />
-              View Product
-            </Link>
-          </div>
-        </div>
-      </div>
-    </div>
+    <Head :title="`Edit ${product.name}`" />
 
-    <!-- Main Content -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <form @submit.prevent="updateProduct" class="space-y-8">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <!-- Main Content -->
-          <div class="lg:col-span-2 space-y-8">
-            <!-- Basic Information -->
-            <div class="bg-white rounded-lg shadow-sm border p-6">
-              <h2 class="text-lg font-semibold text-gray-900 mb-6">Basic Information</h2>
-              
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div class="md:col-span-2">
-                  <label class="block text-sm font-medium text-gray-700 mb-2">
-                    Product Name *
-                  </label>
-                  <input
-                    v-model="form.name"
-                    type="text"
-                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    :class="{ 'border-red-500': errors.name }"
-                    placeholder="Enter product name"
-                  />
-                  <p v-if="errors.name" class="mt-1 text-sm text-red-600">{{ errors.name }}</p>
-                </div>
+    <AdminLayout :breadcrumbs="breadcrumbs">
+        <div class="p-6 md:p-8 space-y-6 max-w-5xl mx-auto w-full bg-[#fdf7f8]/50 dark:bg-neutral-950/40 min-h-screen">
 
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-2">
-                    SKU *
-                  </label>
-                  <input
-                    v-model="form.sku"
-                    type="text"
-                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    :class="{ 'border-red-500': errors.sku }"
-                    placeholder="Enter SKU"
-                  />
-                  <p v-if="errors.sku" class="mt-1 text-sm text-red-600">{{ errors.sku }}</p>
-                </div>
-
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-2">
-                    Brand
-                  </label>
-                  <select
-                    v-model="form.brand_id"
-                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  >
-                    <option value="">Select Brand</option>
-                    <option v-for="brand in brands" :key="brand.id" :value="brand.id">
-                      {{ brand.name }}
-                    </option>
-                  </select>
-                </div>
-
-                <div class="md:col-span-2">
-                  <label class="block text-sm font-medium text-gray-700 mb-2">
-                    Short Description
-                  </label>
-                  <textarea
-                    v-model="form.short_description"
-                    rows="3"
-                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    :class="{ 'border-red-500': errors.short_description }"
-                    placeholder="Brief product description..."
-                  ></textarea>
-                  <p v-if="errors.short_description" class="mt-1 text-sm text-red-600">{{ errors.short_description }}</p>
-                </div>
-
-                <div class="md:col-span-2">
-                  <label class="block text-sm font-medium text-gray-700 mb-2">
-                    Description *
-                  </label>
-                  <textarea
-                    v-model="form.description"
-                    rows="6"
-                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    :class="{ 'border-red-500': errors.description }"
-                    placeholder="Detailed product description..."
-                  ></textarea>
-                  <p v-if="errors.description" class="mt-1 text-sm text-red-600">{{ errors.description }}</p>
-                </div>
-              </div>
-            </div>
-
-            <!-- Pricing -->
-            <div class="bg-white rounded-lg shadow-sm border p-6">
-              <h2 class="text-lg font-semibold text-gray-900 mb-6">Pricing</h2>
-              
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-2">
-                    Price *
-                  </label>
-                  <div class="relative">
-                    <span class="absolute left-3 top-2 text-gray-500">£</span>
-                    <input
-                      v-model="form.price"
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      class="w-full pl-8 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      :class="{ 'border-red-500': errors.price }"
-                      placeholder="0.00"
-                    />
-                  </div>
-                  <p v-if="errors.price" class="mt-1 text-sm text-red-600">{{ errors.price }}</p>
-                </div>
-
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-2">
-                    Compare Price
-                  </label>
-                  <div class="relative">
-                    <span class="absolute left-3 top-2 text-gray-500">£</span>
-                    <input
-                      v-model="form.compare_price"
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      class="w-full pl-8 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      :class="{ 'border-red-500': errors.compare_price }"
-                      placeholder="0.00"
-                    />
-                  </div>
-                  <p v-if="errors.compare_price" class="mt-1 text-sm text-red-600">{{ errors.compare_price }}</p>
-                </div>
-
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-2">
-                    Cost Price
-                  </label>
-                  <div class="relative">
-                    <span class="absolute left-3 top-2 text-gray-500">£</span>
-                    <input
-                      v-model="form.cost_price"
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      class="w-full pl-8 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      placeholder="0.00"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Inventory -->
-            <div class="bg-white rounded-lg shadow-sm border p-6">
-              <h2 class="text-lg font-semibold text-gray-900 mb-6">Inventory</h2>
-              
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-2">
-                    Stock Quantity *
-                  </label>
-                  <input
-                    v-model="form.stock_quantity"
-                    type="number"
-                    min="0"
-                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    :class="{ 'border-red-500': errors.stock_quantity }"
-                    placeholder="0"
-                  />
-                  <p v-if="errors.stock_quantity" class="mt-1 text-sm text-red-600">{{ errors.stock_quantity }}</p>
-                </div>
-
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-2">
-                    Minimum Stock Level
-                  </label>
-                  <input
-                    v-model="form.min_stock_level"
-                    type="number"
-                    min="0"
-                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    placeholder="0"
-                  />
-                </div>
-
-                <div class="md:col-span-2">
-                  <label class="flex items-center">
-                    <input
-                      v-model="form.track_stock"
-                      type="checkbox"
-                      class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
-                    />
-                    <span class="ml-2 text-sm text-gray-700">Track stock quantity</span>
-                  </label>
-                </div>
-              </div>
-            </div>
-
-            <!-- Product Images -->
-            <div class="bg-white rounded-lg shadow-sm border p-6">
-              <h2 class="text-lg font-semibold text-gray-900 mb-6">Product Images</h2>
-              
-              <!-- Existing Images -->
-              <div v-if="product.images && product.images.length > 0" class="mb-6">
-                <h3 class="text-sm font-medium text-gray-700 mb-3">Current Images</h3>
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  <div 
-                    v-for="image in product.images" 
-                    :key="image.id"
-                    class="relative group"
-                  >
-                    <img 
-                      :src="'/storage/' + image.image_path" 
-                      :alt="image.alt_text"
-                      class="w-full h-32 object-cover rounded-lg border"
-                    />
-                    <div class="absolute top-2 right-2">
-                      <span 
-                        v-if="image.is_primary" 
-                        class="bg-blue-500 text-white text-xs px-2 py-1 rounded"
-                      >
-                        Primary
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      @click="deleteImage(image.id)"
-                      class="absolute top-2 left-2 bg-red-500 text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+            <!-- Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <Link
+                        :href="route('admin.product.index')"
+                        class="p-2 rounded-xl border border-rose-200/70 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-gray-600 dark:text-neutral-300 hover:text-[#c8566b] dark:hover:text-rose-400 transition-colors shadow-sm"
                     >
-                      <XMarkIcon class="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Add New Images -->
-              <div>
-                <label class="block text-sm font-medium text-gray-700 mb-3">
-                  Add New Images
-                </label>
-                <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
-                  <CloudArrowUpIcon class="mx-auto h-12 w-12 text-gray-400" />
-                  <div class="mt-4">
-                    <label class="cursor-pointer">
-                      <span class="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 transition-colors">
-                        Choose Images
-                      </span>
-                      <input
-                        type="file"
-                        multiple
-                        accept="image/*"
-                        class="hidden"
-                        @change="handleImageUpload"
-                      />
-                    </label>
-                  </div>
-                  <p class="mt-2 text-sm text-gray-500">PNG, JPG, GIF up to 2MB each</p>
-                </div>
-              </div>
-
-              <!-- New Images Preview -->
-              <div v-if="newImages.length > 0" class="mt-6">
-                <h3 class="text-sm font-medium text-gray-700 mb-3">New Images to Upload</h3>
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  <div 
-                    v-for="(image, index) in newImages" 
-                    :key="index"
-                    class="relative group"
-                  >
-                    <img 
-                      :src="image.preview" 
-                      :alt="image.alt_text"
-                      class="w-full h-32 object-cover rounded-lg border"
-                    />
-                    <button
-                      type="button"
-                      @click="removeNewImage(index)"
-                      class="absolute top-2 right-2 bg-red-500 text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
-                    >
-                      <XMarkIcon class="h-4 w-4" />
-                    </button>
-                    <div class="mt-2">
-                      <input
-                        v-model="image.alt_text"
-                        type="text"
-                        placeholder="Alt text"
-                        class="w-full text-xs px-2 py-1 border border-gray-300 rounded"
-                      />
-                      <label class="flex items-center mt-1">
-                        <input
-                          v-model="image.is_primary"
-                          type="checkbox"
-                          class="text-xs"
-                          @change="handlePrimaryImageChange(index)"
-                        />
-                        <span class="ml-1 text-xs text-gray-700">Primary</span>
-                      </label>
+                        <ArrowLeft class="w-4 h-4" />
+                    </Link>
+                    <div>
+                        <h1 class="text-2xl font-extrabold text-gray-900 dark:text-white" style="font-family:'Playfair Display',serif;">
+                            Edit Product
+                        </h1>
+                        <p class="text-xs text-gray-500 dark:text-neutral-400">
+                            Updating: <span class="font-semibold text-gray-800 dark:text-neutral-200">{{ product.name }}</span> (ID #{{ product.id }})
+                        </p>
                     </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Attributes -->
-            <div v-if="attributes && attributes.length > 0" class="bg-white rounded-lg shadow-sm border p-6">
-              <h2 class="text-lg font-semibold text-gray-900 mb-6">Product Attributes</h2>
-              
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div v-for="attribute in attributes" :key="attribute.id">
-                  <label class="block text-sm font-medium text-gray-700 mb-2">
-                    {{ attribute.name }}
-                  </label>
-                  <input
-                    v-model="form.attributes[attribute.id]"
-                    type="text"
-                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    :placeholder="'Enter ' + attribute.name.toLowerCase()"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <!-- SEO -->
-            <div class="bg-white rounded-lg shadow-sm border p-6">
-              <h2 class="text-lg font-semibold text-gray-900 mb-6">SEO Settings</h2>
-              
-              <div class="space-y-6">
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-2">
-                    Meta Title
-                  </label>
-                  <input
-                    v-model="form.meta_title"
-                    type="text"
-                    maxlength="60"
-                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    :class="{ 'border-red-500': errors.meta_title }"
-                    placeholder="SEO title for search engines"
-                  />
-                  <p class="mt-1 text-xs text-gray-500">{{ form.meta_title?.length || 0 }}/60 characters</p>
-                  <p v-if="errors.meta_title" class="mt-1 text-sm text-red-600">{{ errors.meta_title }}</p>
                 </div>
 
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-2">
-                    Meta Description
-                  </label>
-                  <textarea
-                    v-model="form.meta_description"
-                    rows="3"
-                    maxlength="160"
-                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    :class="{ 'border-red-500': errors.meta_description }"
-                    placeholder="Brief description for search engine results"
-                  ></textarea>
-                  <p class="mt-1 text-xs text-gray-500">{{ form.meta_description?.length || 0 }}/160 characters</p>
-                  <p v-if="errors.meta_description" class="mt-1 text-sm text-red-600">{{ errors.meta_description }}</p>
+                <div class="flex items-center gap-2.5">
+                    <Link
+                        :href="route('admin.product.show', { id: product.id })"
+                        class="p-2.5 rounded-xl border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-gray-600 dark:text-neutral-300 hover:text-[#c8566b] transition-colors"
+                        title="Preview Details"
+                    >
+                        <Eye class="w-4 h-4" />
+                    </Link>
+                    <button
+                        @click="deleteProduct"
+                        type="button"
+                        class="p-2.5 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-white dark:bg-neutral-900 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-neutral-800 transition-colors"
+                        title="Delete Product"
+                    >
+                        <Trash2 class="w-4 h-4" />
+                    </button>
+                    <button
+                        @click="submit"
+                        :disabled="form.processing"
+                        type="button"
+                        class="inline-flex items-center gap-2 bg-[#c8566b] hover:bg-[#b04860] disabled:bg-gray-400 text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition-all shadow-sm shadow-rose-200 dark:shadow-none active:scale-95"
+                    >
+                        <Save class="w-4 h-4" />
+                        <span v-if="form.processing">Saving...</span>
+                        <span v-else>Update Product</span>
+                    </button>
                 </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Sidebar -->
-          <div class="space-y-8">
-            <!-- Actions -->
-            <div class="bg-white rounded-lg shadow-sm border p-6">
-              <h2 class="text-lg font-semibold text-gray-900 mb-6">Actions</h2>
-              
-              <div class="space-y-4">
-                <button
-                  type="submit"
-                  :disabled="processing"
-                  class="w-full bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  <span v-if="processing">Updating...</span>
-                  <span v-else>Update Product</span>
-                </button>
-
-                <button
-                  type="button"
-                  @click="deleteProduct"
-                  class="w-full bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition-colors"
-                >
-                  Delete Product
-                </button>
-              </div>
             </div>
 
-            <!-- Status -->
-            <div class="bg-white rounded-lg shadow-sm border p-6">
-              <h2 class="text-lg font-semibold text-gray-900 mb-6">Status</h2>
-              
-              <div class="space-y-4">
-                <label class="flex items-center">
-                  <input
-                    v-model="form.is_active"
-                    type="checkbox"
-                    class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
-                  />
-                  <span class="ml-2 text-sm text-gray-700">Active</span>
-                </label>
+            <!-- Main Form Cards -->
+            <form @submit.prevent="submit" class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
 
-                <label class="flex items-center">
-                  <input
-                    v-model="form.is_featured"
-                    type="checkbox"
-                    class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
-                  />
-                  <span class="ml-2 text-sm text-gray-700">Featured</span>
-                </label>
+                <!-- Left 2 Cols: Details -->
+                <div class="lg:col-span-2 space-y-6">
 
-                <label class="flex items-center">
-                  <input
-                    v-model="form.is_digital"
-                    type="checkbox"
-                    class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
-                  />
-                  <span class="ml-2 text-sm text-gray-700">Digital Product</span>
-                </label>
-              </div>
-            </div>
+                    <!-- Basic Information Card -->
+                    <div class="bg-white dark:bg-neutral-900 rounded-2xl border border-rose-100 dark:border-neutral-800 p-6 shadow-sm space-y-4">
+                        <div class="flex items-center gap-2 pb-3 border-b border-rose-100/50 dark:border-neutral-800 text-xs font-bold uppercase tracking-wider text-[#c8566b] dark:text-rose-400">
+                            <Package class="w-4 h-4" />
+                            <span>Product Information</span>
+                        </div>
 
-            <!-- Categories -->
-            <div class="bg-white rounded-lg shadow-sm border p-6">
-              <h2 class="text-lg font-semibold text-gray-900 mb-6">Categories</h2>
-              
-              <div class="space-y-3 max-h-64 overflow-y-auto">
-                <label 
-                  v-for="category in categories" 
-                  :key="category.id"
-                  class="flex items-center"
-                >
-                  <input
-                    v-model="form.category_ids"
-                    :value="category.id"
-                    type="checkbox"
-                    class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
-                  />
-                  <span class="ml-2 text-sm text-gray-700">{{ category.name }}</span>
-                </label>
-              </div>
-            </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 dark:text-neutral-300 uppercase tracking-wide mb-1.5">
+                                Product Name <span class="text-[#c8566b]">*</span>
+                            </label>
+                            <input
+                                v-model="form.name"
+                                type="text"
+                                required
+                                class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#c8566b]/20 focus:border-[#c8566b] transition-all"
+                            />
+                            <p v-if="form.errors.name" class="text-xs text-rose-500 mt-1">{{ form.errors.name }}</p>
+                        </div>
 
-            <!-- Product Details -->
-            <div class="bg-white rounded-lg shadow-sm border p-6">
-              <h2 class="text-lg font-semibold text-gray-900 mb-6">Product Details</h2>
-              
-              <div class="space-y-4">
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-2">
-                    Weight (kg)
-                  </label>
-                  <input
-                    v-model="form.weight"
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    placeholder="0.00"
-                  />
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-neutral-300 uppercase tracking-wide mb-1.5">
+                                    SKU
+                                </label>
+                                <input
+                                    v-model="form.sku"
+                                    type="text"
+                                    class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-gray-900 dark:text-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#c8566b]/20 focus:border-[#c8566b] transition-all"
+                                />
+                                <p v-if="form.errors.sku" class="text-xs text-rose-500 mt-1">{{ form.errors.sku }}</p>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-neutral-300 uppercase tracking-wide mb-1.5">
+                                    Brand
+                                </label>
+                                <select
+                                    v-model="form.brand_id"
+                                    class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#c8566b]/20 focus:border-[#c8566b] transition-all cursor-pointer"
+                                >
+                                    <option value="">No Brand Assigned</option>
+                                    <option v-for="b in brands" :key="b.id" :value="b.id">{{ b.name }}</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 dark:text-neutral-300 uppercase tracking-wide mb-1.5">
+                                Short Summary / Tagline
+                            </label>
+                            <input
+                                v-model="form.short_description"
+                                type="text"
+                                class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#c8566b]/20 focus:border-[#c8566b] transition-all"
+                            />
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 dark:text-neutral-300 uppercase tracking-wide mb-1.5">
+                                Full Description
+                            </label>
+                            <textarea
+                                v-model="form.description"
+                                rows="5"
+                                class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#c8566b]/20 focus:border-[#c8566b] transition-all resize-y"
+                            ></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Images Card -->
+                    <div class="bg-white dark:bg-neutral-900 rounded-2xl border border-rose-100 dark:border-neutral-800 p-6 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between pb-3 border-b border-rose-100/50 dark:border-neutral-800 text-xs font-bold uppercase tracking-wider text-[#c8566b] dark:text-rose-400">
+                            <div class="flex items-center gap-2">
+                                <ImageIcon class="w-4 h-4" />
+                                <span>Product Photos</span>
+                            </div>
+                        </div>
+
+                        <!-- Existing Images -->
+                        <div v-if="product.images && product.images.length > 0">
+                            <p class="text-xs font-semibold text-gray-600 dark:text-neutral-400 mb-2">Current Photos</p>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                <div
+                                    v-for="img in product.images"
+                                    :key="img.id"
+                                    class="relative group rounded-xl overflow-hidden border border-rose-100 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 aspect-square"
+                                >
+                                    <img :src="getImageUrl(img.image_path)" class="w-full h-full object-cover" />
+                                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center p-2">
+                                        <button
+                                            @click="deleteExistingImage(img.id)"
+                                            type="button"
+                                            class="p-1.5 rounded-lg bg-rose-600 text-white hover:bg-rose-700 transition-colors shadow"
+                                            title="Delete Image"
+                                        >
+                                            <Trash2 class="w-4 h-4" />
+                                        </button>
+                                    </div>
+                                    <span
+                                        v-if="img.is_primary"
+                                        class="absolute top-1.5 left-1.5 bg-[#c8566b] text-white text-[9px] font-bold px-1.5 py-0.5 rounded shadow"
+                                    >
+                                        Primary
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Upload More Images -->
+                        <div class="pt-2">
+                            <p class="text-xs font-semibold text-gray-600 dark:text-neutral-400 mb-2">Upload New Photos</p>
+                            <label class="border-2 border-dashed border-rose-200 dark:border-neutral-700 hover:border-[#c8566b] rounded-2xl p-5 text-center block cursor-pointer transition-colors bg-[#fdf7f8]/50 dark:bg-neutral-800/30">
+                                <Upload class="w-6 h-6 text-[#c8566b] dark:text-rose-400 mx-auto mb-1 opacity-80" />
+                                <p class="text-xs font-semibold text-gray-800 dark:text-neutral-200">Click to choose images to add</p>
+                                <input @change="handleImageUpload" type="file" multiple accept="image/*" class="hidden" />
+                            </label>
+                        </div>
+
+                        <!-- New Images Previews -->
+                        <div v-if="newImages.length > 0" class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+                            <div
+                                v-for="(img, idx) in newImages"
+                                :key="idx"
+                                class="relative group rounded-xl overflow-hidden border border-rose-100 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 aspect-square"
+                            >
+                                <img :src="img.preview" class="w-full h-full object-cover" />
+                                <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-between p-2">
+                                    <div class="flex justify-end">
+                                        <button @click="removeNewImage(idx)" type="button" class="p-1 rounded bg-rose-600 text-white">
+                                            <Trash2 class="w-3.5 h-3.5" />
+                                        </button>
+                                    </div>
+                                    <button
+                                        @click="setPrimaryNewImage(idx)"
+                                        type="button"
+                                        class="text-[10px] font-bold px-2 py-1 rounded text-center"
+                                        :class="img.is_primary ? 'bg-[#c8566b] text-white' : 'bg-white/80 text-gray-800 hover:bg-white'"
+                                    >
+                                        {{ img.is_primary ? '★ Primary' : 'Set Primary' }}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pricing & Inventory Card -->
+                    <div class="bg-white dark:bg-neutral-900 rounded-2xl border border-rose-100 dark:border-neutral-800 p-6 shadow-sm space-y-4">
+                        <div class="flex items-center gap-2 pb-3 border-b border-rose-100/50 dark:border-neutral-800 text-xs font-bold uppercase tracking-wider text-[#c8566b] dark:text-rose-400">
+                            <DollarSign class="w-4 h-4" />
+                            <span>Pricing & Inventory</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-neutral-300 uppercase tracking-wide mb-1.5">
+                                    Price (£) <span class="text-[#c8566b]">*</span>
+                                </label>
+                                <div class="relative">
+                                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-semibold">£</span>
+                                    <input
+                                        v-model="form.price"
+                                        type="number"
+                                        step="0.01"
+                                        required
+                                        class="w-full pl-8 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#c8566b]/20 focus:border-[#c8566b] transition-all"
+                                    />
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-neutral-300 uppercase tracking-wide mb-1.5">
+                                    Compare At (£)
+                                </label>
+                                <div class="relative">
+                                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-semibold">£</span>
+                                    <input
+                                        v-model="form.compare_price"
+                                        type="number"
+                                        step="0.01"
+                                        class="w-full pl-8 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#c8566b]/20 focus:border-[#c8566b] transition-all"
+                                    />
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-neutral-300 uppercase tracking-wide mb-1.5">
+                                    Cost Price (£)
+                                </label>
+                                <div class="relative">
+                                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-semibold">£</span>
+                                    <input
+                                        v-model="form.cost_price"
+                                        type="number"
+                                        step="0.01"
+                                        class="w-full pl-8 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#c8566b]/20 focus:border-[#c8566b] transition-all"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-gray-100 dark:border-neutral-800 grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-neutral-300 uppercase tracking-wide mb-1.5">
+                                    Stock Quantity
+                                </label>
+                                <input
+                                    v-model="form.stock_quantity"
+                                    type="number"
+                                    class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#c8566b]/20 focus:border-[#c8566b] transition-all"
+                                />
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-neutral-300 uppercase tracking-wide mb-1.5">
+                                    Low Stock Alert At
+                                </label>
+                                <input
+                                    v-model="form.min_stock_level"
+                                    type="number"
+                                    class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#c8566b]/20 focus:border-[#c8566b] transition-all"
+                                />
+                            </div>
+
+                            <div class="pt-5">
+                                <label class="flex items-center gap-2.5 cursor-pointer">
+                                    <input
+                                        v-model="form.track_stock"
+                                        type="checkbox"
+                                        class="w-4 h-4 rounded text-[#c8566b] focus:ring-[#c8566b] accent-[#c8566b]"
+                                    />
+                                    <span class="text-xs font-semibold text-gray-700 dark:text-neutral-300">Track Inventory</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
 
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-2">
-                    Dimensions
-                  </label>
-                  <input
-                    v-model="form.dimensions"
-                    type="text"
-                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    placeholder="L x W x H"
-                  />
+                <!-- Right 1 Col: Status & Categories -->
+                <div class="space-y-6">
+
+                    <!-- Visibility -->
+                    <div class="bg-white dark:bg-neutral-900 rounded-2xl border border-rose-100 dark:border-neutral-800 p-6 shadow-sm space-y-4">
+                        <div class="flex items-center gap-2 pb-3 border-b border-rose-100/50 dark:border-neutral-800 text-xs font-bold uppercase tracking-wider text-[#c8566b] dark:text-rose-400">
+                            <Sparkles class="w-4 h-4" />
+                            <span>Visibility & Status</span>
+                        </div>
+
+                        <div class="space-y-3">
+                            <label class="flex items-start gap-3 p-3 rounded-xl border border-gray-100 dark:border-neutral-800 hover:bg-rose-50/20 dark:hover:bg-neutral-800/30 cursor-pointer transition-colors">
+                                <input
+                                    v-model="form.is_active"
+                                    type="checkbox"
+                                    class="w-4 h-4 mt-0.5 rounded text-[#c8566b] focus:ring-[#c8566b] accent-[#c8566b]"
+                                />
+                                <div>
+                                    <p class="text-xs font-bold text-gray-800 dark:text-neutral-200">Active in Store</p>
+                                    <p class="text-[11px] text-gray-400 dark:text-neutral-400">Visible to customers</p>
+                                </div>
+                            </label>
+
+                            <label class="flex items-start gap-3 p-3 rounded-xl border border-gray-100 dark:border-neutral-800 hover:bg-rose-50/20 dark:hover:bg-neutral-800/30 cursor-pointer transition-colors">
+                                <input
+                                    v-model="form.is_featured"
+                                    type="checkbox"
+                                    class="w-4 h-4 mt-0.5 rounded text-[#c8566b] focus:ring-[#c8566b] accent-[#c8566b]"
+                                />
+                                <div>
+                                    <p class="text-xs font-bold text-gray-800 dark:text-neutral-200">Featured Toy</p>
+                                    <p class="text-[11px] text-gray-400 dark:text-neutral-400">Promoted on homepage</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Categories -->
+                    <div class="bg-white dark:bg-neutral-900 rounded-2xl border border-rose-100 dark:border-neutral-800 p-6 shadow-sm space-y-4">
+                        <div class="flex items-center gap-2 pb-3 border-b border-rose-100/50 dark:border-neutral-800 text-xs font-bold uppercase tracking-wider text-[#c8566b] dark:text-rose-400">
+                            <Layers class="w-4 h-4" />
+                            <span>Categories</span>
+                        </div>
+
+                        <div class="space-y-1.5 max-h-56 overflow-y-auto pr-1">
+                            <label
+                                v-for="cat in categories"
+                                :key="cat.id"
+                                class="flex items-center justify-between p-2.5 rounded-xl border border-gray-100 dark:border-neutral-800 hover:bg-rose-50/30 dark:hover:bg-neutral-800/40 cursor-pointer text-xs"
+                            >
+                                <span class="font-medium text-gray-700 dark:text-neutral-300">{{ cat.name }}</span>
+                                <input
+                                    type="checkbox"
+                                    :checked="form.category_ids.includes(cat.id)"
+                                    @change="toggleCategory(cat.id)"
+                                    class="w-4 h-4 rounded text-[#c8566b] focus:ring-[#c8566b] accent-[#c8566b]"
+                                />
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div>
+                        <button
+                            @click="submit"
+                            :disabled="form.processing"
+                            type="button"
+                            class="w-full bg-[#c8566b] hover:bg-[#b04860] disabled:bg-gray-400 text-white font-bold py-3.5 rounded-2xl transition-all shadow-md shadow-rose-200 dark:shadow-none active:scale-[0.99] text-xs uppercase tracking-wider flex items-center justify-center gap-2"
+                        >
+                            <Save class="w-4 h-4" />
+                            <span v-if="form.processing">Saving Changes...</span>
+                            <span v-else>Update Product 🐾</span>
+                        </button>
+                    </div>
+
                 </div>
-              </div>
-            </div>
-          </div>
+
+            </form>
+
         </div>
-      </form>
-    </div>
-  </div>
+    </AdminLayout>
 </template>
-

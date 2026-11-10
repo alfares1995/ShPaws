@@ -45,12 +45,11 @@ class RegisteredUserController extends Controller
         event(new Registered($user));
 
         Auth::login($user);
-        // Redirect to the intended route or dashboard after registration
-         $user = Auth::user();
+
         if ($user->isAdmin()) {
             return redirect()->intended(route('admin.dashboard'));
         }
 
-        return to_route('dashboard');
+        return redirect()->intended(route('home'));
     }
 }

@@ -18,6 +18,8 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\ContactController;
+use App\Http\Controllers\Admin\ContactTicketsController;
 use App\Models\Product;
 use App\Models\Review;
 
@@ -31,6 +33,23 @@ Route::delete('/cart/clear', [CartController::class, 'clear'])->name('cart.clear
 
 Route::get('/products', [CustomerProductsController::class, 'index'])->name('products.index');
 
+Route::get('/about', function () {
+    return Inertia::render('customer/About');
+})->name('about');
+
+// Contact (public)
+Route::get('/contact', [ContactController::class, 'index'])->name('contact');
+Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
+Route::get('/contact/sent', [ContactController::class, 'sent'])->name('contact.sent');
+Route::get('/contact/track', [ContactController::class, 'track'])->name('contact.track');
+Route::post('/contact/messages/{ticket}/reply', [ContactController::class, 'replyTicket'])->name('contact.ticket.reply');
+
+// Contact – authenticated customers (track replies)
+Route::middleware('auth')->group(function () {
+    Route::get('/contact/messages', [ContactController::class, 'myMessages'])->name('contact.messages');
+    Route::get('/contact/messages/{ticket}', [ContactController::class, 'showTicket'])->name('contact.ticket');
+});
+
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
 Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 Route::get('/checkout/success/{order}', [CheckoutController::class, 'success'])->name('checkout.success');
@@ -41,8 +60,11 @@ Route::get('/order/success', function() {
 })->name('order.success');
 
 Route::get('dashboard', function () {
-    return Inertia::render('Dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+    if (auth()->user()?->isAdmin()) {
+        return redirect()->route('admin.dashboard');
+    }
+    return redirect()->route('home');
+})->middleware(['auth'])->name('dashboard');
 /////////////////////////////////////////
 Route::middleware(['auth', 'admin'])
                 ->prefix('admin')
@@ -61,6 +83,13 @@ Route::middleware(['auth', 'admin'])
     Route::resource('/reviews', ReviewController::class);
     Route::resource('/payments', PaymentController::class);
     Route::resource('/shipping-methods', ShippingMethodController::class);
+
+    // Contact tickets
+    Route::get('/contacts', [ContactTicketsController::class, 'index'])->name('contacts.index');
+    Route::get('/contacts/{ticket}', [ContactTicketsController::class, 'show'])->name('contacts.show');
+    Route::post('/contacts/{ticket}/reply', [ContactTicketsController::class, 'reply'])->name('contacts.reply');
+    Route::patch('/contacts/{ticket}/status', [ContactTicketsController::class, 'updateStatus'])->name('contacts.status');
+    Route::delete('/contacts/{ticket}', [ContactTicketsController::class, 'destroy'])->name('contacts.destroy');
     
 
     Route::get('/dashboard', [App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
