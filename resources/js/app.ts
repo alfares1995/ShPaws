@@ -7,7 +7,7 @@ import { createApp, h } from 'vue';
 import { ZiggyVue } from 'ziggy-js';
 import { initializeTheme } from './composables/useAppearance';
 import PrimeVue from 'primevue/config';
-import Aura from '@primeuix/themes/Aura';
+import Aura from '@primeuix/themes/aura';
 import ToastService from 'primevue/toastservice';
 import { tail } from 'lodash';
 import { configureEcho } from '@laravel/echo-vue';
